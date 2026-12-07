@@ -10,6 +10,11 @@ Gracias por mejorar el harness. Este repositorio es la **fuente maestra**: los c
 4. **Tests para los hooks:** cualquier cambio en `.claude/hooks/*` debe ir acompañado de casos en `test-hooks.mjs`.
 5. **Cero `--no-verify`.**
 
+## Owner vs. adoptantes
+
+- **Owner del repo maestro (`theghost1980/master-ai-harness`):** consolida las lecciones universales en `harness/LEARNINGS.md`, actualiza `harness/HARNESS-SYNC-LOG.md` y los archivos agnósticos del harness, y los sube mediante rama + PR contra `main`.
+- **Adoptantes / otros usuarios:** mantienen los aprendizajes específicos de su proyecto en su `LEARNINGS.md` local (y/o `PROJECT.md`). Si quieren aportar mejoras universales, abren un PR contra `master-ai-harness` siguiendo esta guía, sin datos privados ni reglas de negocio específicas.
+
 ## Estructura (dónde va cada cosa)
 
 | Tipo | Ubicación | Qué contiene |

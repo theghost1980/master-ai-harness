@@ -1,6 +1,70 @@
 # Master AI Harness (Claude Code + Google Antigravity)
 
+> 🌐 **Idioma / Language:** Español · [English](README.en.md)
+
 Harness de IA **100% agnóstico y configurable por proyecto**. Toda la definición específica de cada repositorio vive en un único archivo: **`PROJECT.md`**. Este repositorio es la **fuente maestra**: aquí se mejora el harness una sola vez y luego se **promueve** a cada proyecto.
+
+## Inicializar un proyecto nuevo (desde el repo remoto)
+
+Forma recomendada de arrancar un proyecto **desde cero** usando el repo remoto `https://github.com/theghost1980/master-ai-harness`.
+
+### 1. Trae el harness desde el repo remoto
+
+Clona el repo maestro en una carpeta temporal y copia su contenido a la **raíz de tu proyecto**:
+
+```bash
+# bash / Git Bash
+git clone https://github.com/theghost1980/master-ai-harness.git .harness-src
+cp -R .harness-src/harness/. .                  # trae .agent/, .claude/, CLAUDE.md, LEARNINGS.md, HARNESS-SYNC-LOG.md
+cp .harness-src/PROJECT.template.md PROJECT.md
+cp .harness-src/roadmap.template.md roadmap.md
+cp .harness-src/gitignore.template .gitignore   # opcional; o fusiona con tu .gitignore existente
+rm -rf .harness-src
+```
+
+```powershell
+# PowerShell
+git clone https://github.com/theghost1980/master-ai-harness.git .harness-src
+Copy-Item -Recurse -Force .harness-src/harness/.agent, .harness-src/harness/.claude, .harness-src/harness/CLAUDE.md, .harness-src/harness/LEARNINGS.md, .harness-src/harness/HARNESS-SYNC-LOG.md .
+Copy-Item -Force .harness-src/PROJECT.template.md PROJECT.md
+Copy-Item -Force .harness-src/roadmap.template.md roadmap.md
+Copy-Item -Force .harness-src/gitignore.template .gitignore   # opcional
+Remove-Item -Recurse -Force .harness-src
+```
+
+Al terminar, en la **raíz** de tu proyecto quedan:
+
+```
+tu-proyecto/
+├── .agent/            # reglas y workflows (harness)
+├── .claude/           # settings, hooks y skills (harness)
+├── CLAUDE.md          # entrada del agente
+├── LEARNINGS.md       # base de aprendizajes universales + los de tu proyecto
+├── HARNESS-SYNC-LOG.md# bitácora de sincronizaciones del harness
+├── PROJECT.md         # ← instanciado desde PROJECT.template.md (rellénalo)
+├── roadmap.md         # ← instanciado desde roadmap.template.md
+└── .gitignore         # ← opcional, desde gitignore.template
+```
+
+> Si tu proyecto ya tiene un `.claude/` o un `.gitignore`, **fusiona** en lugar de sobrescribir.
+
+### 2. Rellena `PROJECT.md` y entiende `LEARNINGS.md` y `HARNESS-SYNC-LOG.md`
+
+- **`PROJECT.md`:** el único archivo específico del proyecto. Complétalo con stack, `Package Manager`, tokens visuales y reglas de negocio. Anota aquí la **URL del repo maestro** (`https://github.com/theghost1980/master-ai-harness`) para futuras sincronizaciones.
+- **`LEARNINGS.md`:** trae la **base de aprendizajes universales** del harness. **Suma aquí** las trampas y decisiones propias de tu proyecto (máx. 3 líneas por lección, con aprobación del Human Dev). Las lecciones específicas se quedan en tu repositorio local.
+- **`HARNESS-SYNC-LOG.md`:** se mantiene **limpio** como bitácora de sincronizaciones del harness (una entrada cada vez que adoptas cambios del repo maestro).
+
+### 3. Verifica los hooks y arranca
+
+```bash
+# En tu proyecto (los archivos del harness están en la raíz):
+node .claude/hooks/test-hooks.mjs
+
+# En el repo maestro:
+npm run test:hooks
+```
+
+Si todo pasa, empieza a trabajar: el agente leerá `PROJECT.md` y `LEARNINGS.md` al iniciar y aplicará las reglas *always-on*.
 
 ## Características Clave
 - **Configuración Centralizada (`PROJECT.md`):** Define ahí el nombre, stack, package manager (`pnpm`, `npm`, `bun`, etc.) y reglas de dominio. Los hooks leen `PROJECT.md` dinámicamente para detectar contradicciones.
@@ -8,7 +72,7 @@ Harness de IA **100% agnóstico y configurable por proyecto**. Toda la definici�
 - **Política Build vs. Install:** Exige auditar vulnerabilidades y necesidad real antes de instalar paquetes externos; prioriza construir componentes y clientes ligeros a mano cuando no haya alternativas sólidas y seguras.
 - **Protección de Secretos:** Bloquea lectura/edición de `.env*` y llaves privadas tanto en herramientas de archivo como en comandos PowerShell/Bash, e impide volcar variables de entorno o filtrar `.env` por terminal.
 - **Control Humano:** `git commit/push`, resets destructivos, despliegues por CLI y SQL destructivo quedan bloqueados hasta que el Human Dev autorice.
-- **Cierre de MVP:** El agente detecta el cierre de MVP, ejecuta `/mvp-readiness` y pide al Human Dev promover los aprendizajes al repo maestro.
+- **Cierre de MVP:** El agente detecta el cierre de MVP, ejecuta `/mvp-readiness` y guía la sincronización según tu rol (owner vs. adoptante).
 
 ## Estructura del repositorio
 
@@ -16,7 +80,8 @@ La clave es distinguir **`master-ai-harness/`** (el repo maestro) de **`harness/
 
 ```
 master-ai-harness/                 # Repo maestro (este repositorio)
-├── README.md                      # Este archivo
+├── README.md                      # Este archivo (ES)
+├── README.en.md                   # Versión en inglés
 ├── CONTRIBUTING.md                # Cómo contribuir cambios agnósticos
 ├── LICENSE
 ├── .gitignore
@@ -53,33 +118,27 @@ master-ai-harness/                 # Repo maestro (este repositorio)
             └── mvp-audit/SKILL.md
 ```
 
-## Adoptar el harness en un proyecto nuevo
-
-1. Copia el **contenido** de `harness/` en la raíz del proyecto (incluyendo las carpetas ocultas `.agent/` y `.claude/`).
-2. Copia `PROJECT.template.md` a la raíz del proyecto como **`PROJECT.md`** y edítalo con los datos del repo (stack, `Package Manager`, tokens, reglas de negocio). Anota aquí la **URL del repositorio maestro** del harness para futuras sincronizaciones.
-3. Copia `roadmap.template.md` a la raíz del proyecto como **`roadmap.md`**.
-4. *(Opcional)* Copia `gitignore.template` a la raíz del proyecto como **`.gitignore`** y ajústalo. Ya ignora `.env*` (excepto `.env.example`), `_docs/`, `*SECRET*`, `*SENSITIVE*`, claves y carpetas de build/caché.
-5. Verifica los guardarraíles:
-   ```bash
-   node .claude/hooks/test-hooks.mjs
-   ```
-
 ## Ciclo al cerrar un MVP
 
 1. **Detección:** al completar el bloque principal de `roadmap.md` (o al pedir cerrar/entregar el MVP), el agente se detiene y activa el workflow **`/mvp-readiness`** (apoyado en la skill `mvp-audit`).
 2. **Auditoría:** se entrega un informe clasificado (`[BLOQUEANTE MVP]`, `[RIESGO PROD]`, `[MEJORA]`, `[OK]`) y se resuelven los hallazgos críticos.
 3. **Registro:** los aprendizajes se anotan en **`LEARNINGS.md`** (máx. 3 líneas por entrada, con aprobación del Human Dev). Si toca el harness, se registra en **`HARNESS-SYNC-LOG.md`**.
-4. **Envío de mejoras al repo maestro (vía rama + PR):**
-   ```bash
-   # en el repositorio maestro
-   git switch -c harness/mejora-<tema>
-   # ... aplicar cambios agnósticos (reglas, workflows, skills, hooks) ...
-   git add <archivos>
-   git commit -m "harness: <mejora>"
-   git push -u origin harness/mejora-<tema>
-   # abrir un Pull Request contra main
-   ```
-   El PR debe pasar el CI (`Hooks Test`) y ser revisado/aprobado por el Human Dev antes del merge. El agente **no** ejecuta `commit`, `push` ni merge sin autorización explícita.
+4. **Envío, según tu rol:**
+   - **Owner del repo maestro (`theghost1980/master-ai-harness`):** consolida las lecciones universales en `LEARNINGS.md`, actualiza `HARNESS-SYNC-LOG.md` y los archivos agnósticos del harness, y los envía al remoto mediante **rama + Pull Request** para revisión antes de mergear.
+   - **Otros usuarios / adoptantes:** guarda los aprendizajes específicos de tu proyecto en tu `LEARNINGS.md` local (y/o `PROJECT.md`). Si quieres aportar mejoras universales o aprendizajes agnósticos, abre un **Pull Request** contra `master-ai-harness` siguiendo [`CONTRIBUTING.md`](./CONTRIBUTING.md), sin filtrar datos privados ni reglas de negocio específicas.
+
+Ejemplo de rama + PR (owner):
+
+```bash
+git switch -c harness/mejora-<tema>
+# ... aplicar cambios agnósticos (reglas, workflows, skills, hooks) ...
+git add <archivos>
+git commit -m "harness: <mejora>"
+git push -u origin harness/mejora-<tema>
+# abrir un Pull Request contra main
+```
+
+El PR debe pasar el CI (`Hooks Test`) y ser revisado/aprobado por el Human Dev antes del merge. El agente **no** ejecuta `commit`, `push` ni merge sin autorización explícita.
 
 ## Contribuir (cambios agnósticos)
 
@@ -95,9 +154,13 @@ Ver **[`CONTRIBUTING.md`](./CONTRIBUTING.md)** para el flujo detallado. Reglas r
 
 ## Verificar los hooks localmente
 ```bash
+# En el repo maestro:
 node harness/.claude/hooks/test-hooks.mjs
 # o
 npm run test:hooks
+
+# En un proyecto adoptado (archivos en la raíz):
+node .claude/hooks/test-hooks.mjs
 ```
 
 ## Integración continua
@@ -112,3 +175,16 @@ gh api --method PUT repos/{owner}/{repo}/branches/main/protection \
 ```
 
 Ver `CONTRIBUTING.md` para la ruta alternativa desde la interfaz web.
+
+## Configuración recomendada en GitHub
+
+- **About (descripción + Topics):**
+  ```bash
+  gh repo edit theghost1980/master-ai-harness \
+    --description "Harness de IA agnóstico (Claude Code + Google Antigravity): reglas, workflows, skills y hooks reutilizables por proyecto." \
+    --add-topic ai --add-topic ai-agents --add-topic harness --add-topic claude-code \
+    --add-topic antigravity --add-topic guardrails --add-topic developer-tools
+  ```
+  (o por web: repo → ⚙️ **About** → *Description* / *Topics*).
+- **Protección de `main`:** PR obligatorio, force pushes bloqueados y status check `Hooks Test` exigido (ver sección anterior).
+- **CI:** `.github/workflows/hooks-test.yml` corre en push a `main` y en cada Pull Request.

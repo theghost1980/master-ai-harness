@@ -34,7 +34,8 @@ Ejecuta este workflow al cerrar un hito o un MVP, o cuando acumules aprendizajes
   - En el repo maestro: `npm run test:hooks` (equivale a `node harness/.claude/hooks/test-hooks.mjs`)
 
 ## 5. Sincronizar (bajo control del Human Dev)
-- Presenta al Human Dev el resumen y los diffs propuestos.
-- El Human Dev decide, aplica y **sube** los cambios al repositorio remoto del Master Harness mediante rama + PR contra `main` (ver `CONTRIBUTING.md`).
+- Presenta al Human Dev el resumen y los diffs propuestos y actúa **según su rol**:
+  - **Owner del repo maestro (`theghost1980/master-ai-harness`):** aplica las lecciones universales en `LEARNINGS.md` (máx. 3 líneas por lección), actualiza `HARNESS-SYNC-LOG.md` y los archivos agnósticos del harness, y **sube** los cambios mediante rama + PR contra `main` (ver `CONTRIBUTING.md`).
+  - **Otros usuarios / adoptantes:** conserva los aprendizajes específicos del proyecto en su `LEARNINGS.md` local (y/o `PROJECT.md`); si quieren aportar mejoras universales, abren un **PR** contra `master-ai-harness` siguiendo `CONTRIBUTING.md`, sin datos privados ni reglas de negocio específicas.
 - Registra la operación en `HARNESS-SYNC-LOG.md` (fecha, versión, resumen).
 - Recuerda: nada se promueve ni se sube sin autorización explícita.
