@@ -41,4 +41,4 @@ Ver **`.agent/rules/harness-maestro.md`**. Además de lo anterior, cubre: protec
 - **Modo Completo:** ejecuta comprobaciones no destructivas y revisiones detalladas bajo demanda o en hitos.
 
 ## Cierre de tarea
-Antes de dar una tarea por terminada, aplica la skill `task-closure`. Al cerrar un MVP, activa el workflow `mvp-readiness`.
+Antes de dar una tarea por terminada, aplica la skill `task-closure`. Al cerrar un MVP, activa el workflow `mvp-readiness` (owner: consolidar lecciones universales y subirlas vía rama + PR al repo maestro; otros usuarios: registrar los aprendizajes en su `LEARNINGS.md` local y, si aportan mejoras universales, abrir un PR siguiendo `CONTRIBUTING.md`).

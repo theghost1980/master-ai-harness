@@ -47,6 +47,7 @@ jobs:
             "roadmap.template.md"
             "gitignore.template"
             "README.md"
+            "README.en.md"
             "CONTRIBUTING.md"
           )
           fail=0

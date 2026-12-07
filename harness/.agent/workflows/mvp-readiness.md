@@ -31,7 +31,10 @@ Ejecuta esta auditoría antes de dar por terminado un MVP o promoverlo a producc
 ## 5. Cumplimiento del Harness, Registro y Actualización
 - Evalúa si se siguió el *harness* al pie de la letra o dónde hubo desvíos o fricciones durante la construcción del MVP.
 - Propón registrar las trampas o decisiones clave en `LEARNINGS.md` (máx. 3 líneas por entrada) y sugiere ajustes concretos al *harness* si algo falló o faltó.
-- Solicita explícitamente al Human Dev que suba al repositorio remoto del Master Harness los cambios en `LEARNINGS.md`, `HARNESS-SYNC-LOG.md` y los archivos del harness actualizados (y ejecute `/promote-harness` si corresponde).
+- Al cerrar, solicita al Human Dev la sincronización **según su rol**:
+  - **Owner del repo maestro (`theghost1980/master-ai-harness`):** consolidar las lecciones universales en `LEARNINGS.md` (máx. 3 líneas por entrada), actualizar `HARNESS-SYNC-LOG.md` y los archivos agnósticos del harness, y subirlos al remoto mediante **rama + Pull Request**.
+  - **Otros usuarios / adoptantes:** guardar los aprendizajes específicos de su proyecto en su `LEARNINGS.md` local (y/o `PROJECT.md`) y, si desean aportar mejoras universales, abrir un **Pull Request** contra `master-ai-harness` siguiendo `CONTRIBUTING.md` (sin datos privados ni reglas de negocio específicas).
+- Ejecuta `/promote-harness` si corresponde.
 
 ## 6. Estrategia de Tests Críticos y Preparación para Producción
 - Define el plan mínimo de tests enfocado en lo crítico (flujos core de negocio, invariantes/permisos, validación y manejo de errores) y señala qué **no** priorizar en el MVP para no perder tiempo.
