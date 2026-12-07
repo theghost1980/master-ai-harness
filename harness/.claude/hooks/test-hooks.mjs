@@ -14,6 +14,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const bashHook = path.join(__dirname, 'guard-bash.js');
 const fileHook = path.join(__dirname, 'guard-secret-files.js');
 
+// Preflight: ambos hooks deben existir. Si falta uno, suele ser que no está
+// versionado (p. ej. excluido por .gitignore con core.ignorecase=true).
+for (const hookFile of [bashHook, fileHook]) {
+  if (!fs.existsSync(hookFile)) {
+    console.error(
+      `Falta el archivo del hook: ${hookFile}\n` +
+        '¿No está versionado? Revisa con: git check-ignore -v <archivo>'
+    );
+    process.exit(1);
+  }
+}
+
 // Proyecto temporal con PROJECT.md declarando pnpm.
 const tmpPnpm = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-pnpm-'));
 fs.writeFileSync(path.join(tmpPnpm, 'PROJECT.md'), '## 2. Stack\n- **Package Manager:** pnpm\n');

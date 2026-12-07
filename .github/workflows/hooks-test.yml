@@ -1,0 +1,71 @@
+name: Hooks Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hooks-test:
+    name: Hooks Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verificar que los archivos clave estén versionados
+        run: |
+          files=(
+            "harness/.claude/hooks/guard-bash.js"
+            "harness/.claude/hooks/guard-secret-files.js"
+            "harness/.claude/hooks/test-hooks.mjs"
+            "harness/.claude/settings.json"
+            "harness/CLAUDE.md"
+            "harness/LEARNINGS.md"
+            "harness/HARNESS-SYNC-LOG.md"
+            "harness/.agent/rules/harness-maestro.md"
+            "harness/.agent/workflows/implement-feature.md"
+            "harness/.agent/workflows/review.md"
+            "harness/.agent/workflows/security-audit.md"
+            "harness/.agent/workflows/mvp-readiness.md"
+            "harness/.agent/workflows/promote-harness.md"
+            "harness/.claude/skills/architecture-dry/SKILL.md"
+            "harness/.claude/skills/db-script-recipe/SKILL.md"
+            "harness/.claude/skills/numeric-integrity/SKILL.md"
+            "harness/.claude/skills/task-closure/SKILL.md"
+            "harness/.claude/skills/mvp-audit/SKILL.md"
+            "PROJECT.template.md"
+            "roadmap.template.md"
+            "gitignore.template"
+            "README.md"
+            "CONTRIBUTING.md"
+          )
+          fail=0
+          for f in "${files[@]}"; do
+            if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
+              echo "OK    $f"
+            else
+              echo "FALTA (no versionado): $f"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::Hay archivos clave del harness sin versionar. Revisa .gitignore (ojo: core.ignorecase=true + '*SECRET*' puede excluir guard-secret-files.js)."
+            exit 1
+          fi
+
+      - name: Validar archivos JSON
+        run: |
+          node -e "const fs=require('fs');for(const f of ['package.json','harness/.claude/settings.json','.github/branch-protection-main.json']){JSON.parse(fs.readFileSync(f,'utf8'));console.log('JSON OK:',f);}"
+
+      - name: Ejecutar suite de pruebas de los hooks
+        run: npm run test:hooks

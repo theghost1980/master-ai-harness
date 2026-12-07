@@ -7,14 +7,15 @@ Bitácora de sincronización entre este proyecto y el **Master Harness** (fuente
 
 ## Estado actual
 
-- **Versión del harness en este proyecto:** v0.1
-- **Última sincronización con el maestro:** _(pendiente)_
+- **Versión del harness en este proyecto:** `[vX.Y]`
+- **Última sincronización con el maestro:** `[fecha o "pendiente"]`
 - **Modo de operación por defecto:** Modo Ahorro
 
 ## Historial
 
-## [2026-12-07] v0.1 — Bootstrap del harness
+<!-- Ejemplo de entrada:
+## [YYYY-MM-DD] vX.Y — Resumen
 
-- Se copió la estructura base del Master Harness al proyecto.
-- Se creó `PROJECT.md` a partir de `PROJECT.template.md`.
-- Reglas, workflows, skills y hooks activos.
+- Qué cambió y qué archivos del harness se actualizaron.
+- Enlace o referencia al PR/commit en el repositorio maestro.
+-->

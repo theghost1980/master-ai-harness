@@ -35,4 +35,4 @@ Ejecuta esta auditoría antes de dar por terminado un MVP o promoverlo a producc
 
 ## 6. Estrategia de Tests Críticos y Preparación para Producción
 - Define el plan mínimo de tests enfocado en lo crítico (flujos core de negocio, invariantes/permisos, validación y manejo de errores) y señala qué **no** priorizar en el MVP para no perder tiempo.
-- Verifica preparación básica para producción: variables documentadas en `.env.example`, *logging* limpio, migraciones seguras (`db-script-recipe`), *timeouts*/*fallbacks* en servicios externos/IA y plan de *rollback*. 
+- Verifica preparación básica para producción: variables documentadas en `.env.example`, *logging* limpio, migraciones seguras (`db-script-recipe`), *timeouts*/*fallbacks* en servicios externos/IA y plan de *rollback*.

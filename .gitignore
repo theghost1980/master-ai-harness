@@ -18,6 +18,8 @@ node_modules/
 service-account*.json
 *SECRET*
 *SENSITIVE*
+# Excepción: el hook del harness lleva "secret" en el nombre y debe versionarse
+!harness/.claude/hooks/guard-secret-files.js
 
 # Documentación privada
 _docs/

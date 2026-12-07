@@ -12,7 +12,7 @@ Constitución global del entorno de ingeniería agéntica. **Totalmente agnósti
 2. **Auditoría Previa de Dependencias (Build vs. Install):** Antes de instalar cualquier paquete externo:
    - Evalúa si tiene vulnerabilidades conocidas, mantenimiento activo y peso justificado.
    - Si no existe una alternativa segura y sólida, o si la funcionalidad es acotada (componentes UI, clientes REST, utilidades), **constrúyela a mano** en `src/lib/` o `src/components/` en lugar de añadir deuda de terceros.
-3. **Cero Fuga de Secretos:** Jamás leas, edites ni imprimas archivos `.env*`, certificados (`.pem`, `.key`) ni credenciales (`service-account.json`). Usa `.env.example` como referencia.
+3. **Cero Fuga de Secretos:** Jamás leas, edites ni imprimas archivos `.env*` (excepto `.env.example`), certificados (`.pem`, `.key`) ni credenciales (`service-account.json`). Usa `.env.example` como referencia.
 4. **Git y Base de Datos:** Prohibido ejecutar `git commit`, `git push`, `reset --hard`, `DROP`, `TRUNCATE` o `DELETE` sin autorización explícita del Human Dev.
 5. **Arquitectura DRY:** Todo schema de validación (Zod) se define una sola vez y se comparte entre cliente y servidor. Cero secretos en componentes `'use client'`.
 6. **Economía de Contexto:** Aplica la skill `task-closure` antes de leer archivos >200 líneas y al cerrar cada tarea de `roadmap.md`.

@@ -21,4 +21,4 @@ description: Criterios prácticos para auditar un MVP antes de cerrarlo o desple
    - Marca explícitamente qué dejar fuera de la suite inicial del MVP.
 
 4. **Cierre y Sincronización Remota:**
-   - Resume qué se corrigió o quedó pendiente, qué entra en `LEARNINGS.md` y qué debe actualizarse y subirse al repositorio remoto del Master Harness bajo control del Human Dev. 
+   - Resume qué se corrigió o quedó pendiente, qué entra en `LEARNINGS.md` y qué debe actualizarse y subirse al repositorio remoto del Master Harness bajo control del Human Dev.
