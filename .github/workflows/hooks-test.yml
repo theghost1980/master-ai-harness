@@ -1,0 +1,30 @@
+name: Hooks Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hooks-test:
+    name: Hooks Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validar archivos JSON
+        run: |
+          node -e "const fs=require('fs');for(const f of ['package.json','harness/.claude/settings.json','.github/branch-protection-main.json']){JSON.parse(fs.readFileSync(f,'utf8'));console.log('JSON OK:',f);}"
+
+      - name: Ejecutar suite de pruebas de los hooks
+        run: npm run test:hooks

@@ -11,10 +11,3 @@ description: Economía de ventana de contexto y checklist de cierre limpio antes
    - Confirma que no quedaron secretos ni `console.log` con datos sensibles.
    - Marca la tarea como completada en `roadmap.md`.
 3. **Higiene de Sesión:** Al finalizar un módulo grande, sugiere al Human Dev abrir una sesión limpia para el siguiente bloque del `roadmap.md`.
-
-## Checklist de cierre
-- [ ] ¿Leíste solo lo necesario (`offset`/`limit` en archivos grandes)?
-- [ ] ¿El `typecheck` del `PROJECT.md` pasó (o indicaste el comando exacto en Modo Ahorro)?
-- [ ] ¿Sin secretos ni `console.log` sensibles en el diff?
-- [ ] ¿Marcaste el checkbox en `roadmap.md`?
-- [ ] ¿Sugeriste sesión limpia si termina un módulo grande?

@@ -17,8 +17,3 @@ description: Principios DRY, auditoría previa de paquetes externos (Build vs. I
 
 3. **Frontera Cliente / Servidor:**
    - Variables sin prefijo público y clientes con privilegios administrativos viven exclusivamente en módulos `server-only`.
-
-## Checklist
-- [ ] ¿Auditaste la dependencia antes de instalarla (CVE, mantenimiento, peso real)?
-- [ ] ¿El schema Zod existe una sola vez y su tipo se deriva con `z.infer`?
-- [ ] ¿Ningún componente cliente importa lógica privilegiada o secretos?

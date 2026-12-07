@@ -14,4 +14,4 @@ trigger: always_on
 8. **Modos de Operación del Harness (Modo Completo vs. Modo Ahorro):**
    - **Modo Ahorro:** El agente prioriza ahorro de cuota y contexto. Evita ejecutar comandos rutinarios en terminal (`typecheck`, `build`, `test`, `install`) por iniciativa propia y delega su ejecución al Human Dev indicando el comando exacto; entrega salidas concisas y centradas en los archivos tocados.
    - **Modo Completo:** El agente puede ejecutar comprobaciones no destructivas permitidas y realizar revisiones detalladas bajo demanda o en hitos clave.
-9. **Aprendizaje Continuo Ligero (Instincts):** Al resolver un bug complejo, trampa de entorno (OS/PowerShell/SSR/DB) o decisión técnica crítica, propone añadir una regla en `LEARNINGS.md` (máximo 3 líneas, concisa y accionable) previa aprobación del Human Dev. 
+9. **Aprendizaje Continuo Ligero (Instincts):** Al resolver un bug complejo, trampa de entorno (OS/PowerShell/SSR/DB) o decisión técnica crítica, propone añadir una regla en `LEARNINGS.md` (máximo 3 líneas, concisa y accionable) previa aprobación del Human Dev.
