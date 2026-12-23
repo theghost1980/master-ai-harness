@@ -5,13 +5,14 @@
  * PreToolUse hook — matcher: "Read|Edit|Write|MultiEdit|NotebookEdit|Grep"
  *
  *  - Bloquea leer, buscar en o editar archivos privados (Regla 4), también a
- *    través de un enlace simbólico. Ver protected-paths.js.
+ *    través de un enlace simbólico, y las rutas prohibidas que declare PROJECT.md.
+ *    Ver protected-paths.js.
  *  - Pide confirmación antes de modificar los propios guardarraíles.
  */
 
 const fs = require('fs');
 const path = require('path');
-const { classifyProtectedPath, isGuardrailPath } = require('./protected-paths');
+const { classifyDeclaredPath, classifyProtectedPath, declaredPrivatePaths, isGuardrailPath } = require('./protected-paths');
 const { runHook } = require('./hook-io');
 
 const READ_ONLY_TOOLS = new Set(['Read', 'Grep']);
@@ -42,7 +43,8 @@ function evaluate(input) {
   const target = toolInput.file_path || toolInput.path || toolInput.notebook_path;
   const cwd = input.cwd || process.cwd();
 
-  const candidates = includedGlobs(toolInput.glob);
+  const globs = includedGlobs(toolInput.glob);
+  const candidates = [...globs];
   if (target) {
     candidates.push(target);
     const real = resolveLink(target, cwd);
@@ -55,8 +57,11 @@ function evaluate(input) {
     }
   }
 
+  const privatePaths = declaredPrivatePaths(cwd);
   for (const candidate of candidates) {
-    const hit = classifyProtectedPath(candidate);
+    // Los globs de Grep son relativos a su `path`; el resto, a la carpeta de la sesión.
+    const located = globs.includes(candidate) ? path.join(target || '.', candidate) : candidate;
+    const hit = classifyProtectedPath(candidate) || classifyDeclaredPath(located, cwd, privatePaths);
     if (hit) return { decision: 'deny', rule: hit.rule, reason: `${hit.reason} Archivo: ${candidate}` };
   }
 

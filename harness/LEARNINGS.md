@@ -6,6 +6,7 @@ Trampas, decisiones técnicas y *instincts* aprendidos durante el proyecto.
 > Formato sugerido: `- [YYYY-MM-DD] Contexto → Regla accionable.`
 
 ## Entorno / OS
+- [2026-12-23] pnpm en Windows: mover `node_modules` rompe sus enlaces → bórralo y ejecuta `pnpm install` en la raíz.
 
 <!-- Ejemplo:
 - [2026-01-15] PowerShell no expande `&&` en versiones antiguas → encadenar con `;` o usar `cmd /c`.

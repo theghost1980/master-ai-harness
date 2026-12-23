@@ -24,7 +24,7 @@ Ejecuta este workflow al cerrar un hito o un MVP, o cuando acumules aprendizajes
 | Workflows | `.agent/workflows/` | `harness/.agent/workflows/` |
 | Comandos (uno por workflow) | `.claude/skills/<comando>/` | `harness/.claude/skills/<comando>/` |
 | Skills | `.claude/skills/` | `harness/.claude/skills/` |
-| Hooks | `.claude/hooks/` | `harness/.claude/hooks/` |
+| Hooks | `.claude/hooks/`, `.githooks/` | `harness/.claude/hooks/`, `harness/.githooks/` |
 | Docs del harness | `CLAUDE.md`, `LEARNINGS.md`, `HARNESS-SYNC-LOG.md` | `harness/CLAUDE.md`, `harness/LEARNINGS.md`, `harness/HARNESS-SYNC-LOG.md` |
 | Plantillas (solo maestro) | `PROJECT.md`, `roadmap.md`, `.gitignore` (ya instanciados) | `PROJECT.template.md`, `roadmap.template.md`, `gitignore.template`, `README.md` |
 

@@ -17,7 +17,7 @@ const hooksDir = path.dirname(fileURLToPath(import.meta.url));
 
 // Preflight: si falta un archivo, suele ser que no está versionado
 // (p. ej. excluido por .gitignore con core.ignorecase=true).
-const HOOK_FILES = ['guard-bash.js', 'guard-secret-files.js', 'shell-parse.js', 'protected-paths.js', 'hook-io.js', 'package.json'];
+const HOOK_FILES = ['guard-bash.js', 'guard-secret-files.js', 'shell-parse.js', 'protected-paths.js', 'hook-io.js', 'check-staged.js', 'package.json'];
 for (const name of HOOK_FILES) {
   if (!fs.existsSync(path.join(hooksDir, name))) {
     console.error(`Falta ${name}. ¿No está versionado? Revisa con: git check-ignore -v <archivo>`);
@@ -88,11 +88,30 @@ try {
   ]);
   files('grep sobre privados', 'deny', 'Grep', [{ pattern: 'KEY', path: '.env' }, { pattern: 'KEY', glob: '**/.env*' }, { pattern: 'x', glob: '*.{ts,pem}' }]);
   files('grep normal', 'allow', 'Grep', [{ pattern: '.env' }, { pattern: 'KEY', glob: '!.env' }, { pattern: 'KEY', path: 'src', glob: '*.ts' }]);
-  files('editar guardarraíles', 'ask', 'Edit', ['.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/guard-bash.js', '.claude/scripts/verify.mjs']);
+  files('editar guardarraíles', 'ask', 'Edit', ['.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/guard-bash.js', '.claude/scripts/verify.mjs', '.githooks/pre-commit']);
   files('editar resto', 'allow', 'Write', ['.claude/skills/x/SKILL.md', 'src/app.ts']);
   files('notebook privado', 'deny', 'NotebookEdit', [{ notebook_path: '_docs/a.ipynb' }]);
   fs.symlinkSync(path.join(pnpmDir, '_docs'), path.join(pnpmDir, 'publico'), 'junction');
   files('enlace a carpeta privada', 'deny', 'Read', ['publico/nota.md']);
+
+  console.log('\nrutas prohibidas declaradas en PROJECT.md');
+  const rutasDir = project('rutas', {
+    'PROJECT.md': '- **Package Manager:** pnpm\n- **Rutas prohibidas para la IA:** `datos/clientes/`, `/recibos/**`, `*.xlsx` _(no leer)_\n- **Otra:** `src/`\n',
+    'datos/clientes/a.csv': '', 'src/clientes/a.ts': '', 'otra/x.txt': '',
+  });
+  fs.symlinkSync(path.join(rutasDir, 'datos/clientes'), path.join(rutasDir, 'atajo'), 'junction');
+  const abs = path.join(rutasDir, 'datos/clientes/a.csv');
+  files('declaradas', 'deny', 'Read', ['datos/clientes/a.csv', 'Datos/Clientes/a.csv', './otra/../datos/clientes/a.csv', abs, 'recibos/1.pdf', 'informes/2026/ventas.xlsx', 'atajo/a.csv'], rutasDir);
+  files('declaradas', 'deny', 'Write', ['datos/clientes/nuevo.csv'], rutasDir);
+  files('declaradas, desde subcarpeta', 'deny', 'Read', ['clientes/a.csv', '../recibos/1.pdf'], path.join(rutasDir, 'datos'));
+  files('declaradas', 'deny', 'Grep', [{ pattern: 'x', path: 'datos/clientes' }, { pattern: 'x', glob: 'datos/clientes/**' }, { pattern: 'x', path: 'datos', glob: 'clientes/*.csv' }], rutasDir);
+  files('parecidas pero permitidas', 'allow', 'Read', ['src/clientes/a.ts', 'datos/clientes-demo/a.csv', 'src/recibos/a.ts', 'datos/a.csv', 'src/xlsx.ts'], rutasDir);
+  commands('declaradas', 'deny', ['cat datos/clientes/a.csv', 'cd datos && cat clientes/a.csv', 'cd datos/clientes; cat a.csv', `cat "${abs}"`, 'grep -r x datos/clientes', 'cp recibos/1.pdf /tmp/x', 'echo x > datos/clientes/b.csv', 'git show HEAD:datos/clientes/a.csv', 'cat informes/v.xlsx'], { cwd: rutasDir });
+  commands('declaradas', 'deny', ['Get-Content datos\\clientes\\a.csv'], { cwd: rutasDir, tool: 'PowerShell' });
+  commands('listar nombres y rutas parecidas', 'allow', ['ls datos/clientes', 'cat src/clientes/a.ts', 'pnpm recibos', 'pnpm test', 'git status', 'echo "datos/clientes"', 'cat otra/x.txt'], { cwd: rutasDir });
+  commands('sin declarar no bloquea', 'allow', ['cat datos/clientes/a.csv'], { cwd: pnpmDir });
+  const vacioDir = project('rutas-vacias', { 'PROJECT.md': '- **Rutas prohibidas para la IA:** `/`, `./`, ninguna\n' });
+  files('línea sin rutas útiles no bloquea todo', 'allow', 'Read', ['src/a.ts'], vacioDir);
 
   console.log('\nguard-bash: secretos y entorno');
   commands('leer secretos', 'deny', [
@@ -195,6 +214,42 @@ try {
     check('archivo bloqueado', run(fileHook, JSON.stringify({ tool_name: 'Read', tool_input: { file_path: '.env' } })), '2');
     check('JSON inválido falla cerrado (bash)', run(bashHook, '{roto'), '2');
     check('JSON inválido falla cerrado (archivos)', run(fileHook, ''), '2');
+  });
+  group('pre-commit (.githooks)', () => {
+    const source = path.join(hooksDir, '..', '..', '.githooks');
+    check('existe .githooks/pre-commit', fs.existsSync(path.join(source, 'pre-commit')), true);
+    if (!fs.existsSync(path.join(source, 'pre-commit'))) return;
+    // Repo real y desechable. Sin GIT_*: la suite puede lanzarse desde otro hook de git.
+    const dir = path.join(root, 'commit');
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+    const git = (...args) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, env, encoding: 'utf8' });
+    const write = (file) => {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      fs.writeFileSync(path.join(dir, file), 'x');
+      git('add', '-f', '--', file);
+    };
+    fs.mkdirSync(dir);
+    git('init', '-q');
+    git('config', 'core.hooksPath', '.githooks');
+    fs.cpSync(hooksDir, path.join(dir, '.claude/hooks'), { recursive: true });
+    fs.cpSync(source, path.join(dir, '.githooks'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
+    fs.writeFileSync(path.join(dir, 'PROJECT.md'), '- **Rutas prohibidas para la IA:** `datos/`\n');
+    git('add', '-A');
+    const normal = git('commit', '-qm', 'base');
+    check(`deja pasar los archivos del harness ${normal.status === 0 ? '' : normal.stderr}`, normal.status, 0);
+    for (const file of ['src/secret-rotation.ts', '.env.example', 'datos/a.csv', 'con espacio y ñ.md']) {
+      write(file);
+      check(`deja pasar ${file}`, git('commit', '-qm', 'x').status, 0);
+    }
+    for (const file of ['.env', 'claves/server.pem', '_docs/ñ nota.md', 'NOTAS_SECRET.md']) {
+      write(file);
+      const res = git('commit', '-qm', 'x');
+      check(`detiene ${file}`, res.status !== 0 && res.stderr.includes(file), true);
+      git('rm', '-q', '--cached', '--', file);
+    }
+    write('b.md');
+    check('tras sacarlos de staging, continúa', git('commit', '-qm', 'x').status, 0);
   });
   group('proyecto con "type": "module"', () => {
     const esmDir = project('esm', { 'package.json': '{"type":"module"}' });

@@ -21,6 +21,7 @@
 
 ## 3. Reglas Específicas de Este Proyecto
 - **Archivos de Secretos Protegidos:** `.env`, `.env.local`, `.env.production` *(nunca leer ni exponer; usar `.env.example`)*
+- **Rutas prohibidas para la IA:** ninguna *(los hooks leen esta línea: pon entre comillas invertidas solo rutas, desde la raíz del proyecto. `_docs/` ya está protegida)*
 - **Sistema de Diseño / Tokens (si aplica):**
   - `[ej. Modo Oscuro: #... | Modo Claro: #... | Tipografías: ...]`
   - `[ej. Referencia visual base: ruta/al/prototipo.html]`

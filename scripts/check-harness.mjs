@@ -79,9 +79,9 @@ for (const file of documents) {
   }
 }
 
-// 5. La plantilla declara lo que verify.mjs lee
+// 5. La plantilla declara lo que leen verify.mjs y los hooks
 const template = read(path.join(root, 'PROJECT.template.md'));
-for (const field of ['Modo por defecto', 'Verificación rápida', 'Verificación completa']) {
+for (const field of ['Modo por defecto', 'Verificación rápida', 'Verificación completa', 'Rutas prohibidas para la IA']) {
   if (!template.includes(`**${field}:**`)) errors.push(`PROJECT.template.md no declara "${field}"`);
 }
 
