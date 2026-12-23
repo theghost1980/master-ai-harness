@@ -64,7 +64,7 @@ node .claude/hooks/test-hooks.mjs
 npm run test:hooks
 ```
 
-Si todo pasa, empieza a trabajar: el agente leerá `PROJECT.md` y `LEARNINGS.md` al iniciar y aplicará las reglas *always-on*.
+Si todo pasa, empieza a trabajar: `CLAUDE.md` importa las reglas *always-on*, `PROJECT.md` y `LEARNINGS.md`, así que Claude Code los carga en cada sesión (compruébalo con `/context`). Mantén ambos archivos cortos: su contenido ocupa contexto siempre.
 
 ## Características Clave
 - **Configuración Centralizada (`PROJECT.md`):** Define ahí el nombre, stack, package manager (`pnpm`, `npm`, `bun`, etc.) y reglas de dominio. Los hooks leen `PROJECT.md` dinámicamente para detectar contradicciones.
@@ -73,6 +73,7 @@ Si todo pasa, empieza a trabajar: el agente leerá `PROJECT.md` y `LEARNINGS.md`
 - **Protección de Secretos:** Bloquea lectura/edición de `.env*` y llaves privadas tanto en herramientas de archivo como en comandos PowerShell/Bash, e impide volcar variables de entorno o filtrar `.env` por terminal.
 - **Control Humano:** `git commit`, `git push`, abrir o mergear PRs, publicar paquetes, descartar cambios y borrar carpetas que no sean artefactos de build **piden tu confirmación**. Push forzado, `reset --hard`, reescritura de historial, despliegues por CLI y SQL destructivo quedan **bloqueados**: los ejecutas tú.
 - **Límite de los hooks:** reducen accidentes, **no son un sandbox**. Un script propio puede eludirlos; compleméntalos con el sandbox del cliente, permisos mínimos en tus credenciales y protección de rama + CI.
+- **Comandos:** `/implement-feature`, `/harness-review`, `/security-audit`, `/mvp-readiness` y `/promote-harness`. El de revisión no se llama `/review` porque ese nombre es del revisor propio de Claude Code.
 - **Cierre de MVP:** El agente detecta el cierre de MVP, ejecuta `/mvp-readiness` y guía la sincronización según tu rol (owner vs. adoptante).
 
 ## Estructura del repositorio
@@ -92,7 +93,8 @@ master-ai-harness/                 # Repo maestro (este repositorio)
 ├── PROJECT.template.md            # Plantilla → se copia como PROJECT.md
 ├── roadmap.template.md            # Plantilla → se copia como roadmap.md
 ├── gitignore.template             # Plantilla → se copia como .gitignore
-├── package.json                   # Script `test:hooks` (comodidad del repo maestro)
+├── package.json                   # Scripts `test:hooks` y `test:refs` (comodidad del repo maestro)
+├── scripts/check-harness.mjs      # Valida imports, comandos y referencias
 └── harness/                       # ← ESTO es lo que se copia al proyecto
     ├── CLAUDE.md
     ├── LEARNINGS.md
@@ -120,7 +122,13 @@ master-ai-harness/                 # Repo maestro (este repositorio)
             ├── db-script-recipe/SKILL.md
             ├── numeric-integrity/SKILL.md
             ├── task-closure/SKILL.md
-            └── mvp-audit/SKILL.md
+            ├── mvp-audit/SKILL.md
+            │   # Comandos: apuntan a .agent/workflows/
+            ├── implement-feature/SKILL.md
+            ├── harness-review/SKILL.md
+            ├── security-audit/SKILL.md
+            ├── mvp-readiness/SKILL.md
+            └── promote-harness/SKILL.md
 ```
 
 ## Ciclo al cerrar un MVP
@@ -156,7 +164,7 @@ Ver **[`CONTRIBUTING.md`](./CONTRIBUTING.md)** para el flujo detallado. Reglas r
 ## Requisitos
 - **Node.js 18+** (hooks y `test-hooks.mjs`; el CI usa Node 20).
 - **Claude Code 2.1.295+**: `settings.json` usa `onFailure: "block"` para que un hook que falle bloquee en lugar de dejar pasar.
-- Al actualizar el harness en un proyecto, copia **juntos** `.claude/hooks/` completo y `.claude/settings.json`.
+- Al actualizar el harness en un proyecto, copia **juntos** `.agent/`, `.claude/` y `CLAUDE.md`. Conserva tus `PROJECT.md` y `LEARNINGS.md`, y si personalizaste `CLAUDE.md` o `settings.json`, fusiona.
 - Un cliente de agente compatible con reglas/skills/hooks (p. ej. Claude Code).
 
 ## Verificar los hooks localmente
@@ -171,7 +179,7 @@ node .claude/hooks/test-hooks.mjs
 ```
 
 ## Integración continua
-El workflow `.github/workflows/hooks-test.yml` ejecuta la suite de hooks y valida `package.json`, `harness/.claude/hooks/package.json`, `harness/.claude/settings.json` y `.github/branch-protection-main.json` en cada **push a `main`** y en cada **pull request**.
+El workflow `.github/workflows/hooks-test.yml` ejecuta la suite de hooks, comprueba con `npm run test:refs` que imports, workflows y comandos existen, y valida `package.json`, `harness/.claude/hooks/package.json`, `harness/.claude/settings.json` y `.github/branch-protection-main.json` en cada **push a `main`** y en cada **pull request**.
 
 ## Protección de `main` (repo maestro)
 El archivo `.github/branch-protection-main.json` define la protección de la rama `main` (PR obligatorio, force pushes bloqueados y el status check **`Hooks Test`** exigido). Se aplica con:

@@ -21,6 +21,7 @@ Gracias por mejorar el harness. Este repositorio es la **fuente maestra**: los c
 | --- | --- | --- |
 | Reglas always-on | `harness/.agent/rules/harness-maestro.md` | Invariantes de comportamiento del agente |
 | Workflows | `harness/.agent/workflows/` | Procedimientos paso a paso |
+| Comandos | `harness/.claude/skills/<comando>/SKILL.md` | Puntero a su workflow; no duplica el contenido |
 | Skills | `harness/.claude/skills/*/SKILL.md` | Conocimiento especializado |
 | Hooks | `harness/.claude/hooks/` | Guardarraíles ejecutables |
 | Config del agente | `harness/.claude/settings.json` | Permisos y hooks |
@@ -61,6 +62,8 @@ La suite valida secretos, coherencia de package manager, git/DB/despliegues y bo
 - [ ] El cambio es agnóstico y no contiene datos personales, rutas locales ni secretos.
 - [ ] No rompe las reglas esenciales ni la detección de cierre de MVP.
 - [ ] `npm run test:hooks` pasa localmente.
+- [ ] `npm run test:refs` pasa: cada workflow tiene su comando y toda referencia existe.
+- [ ] Las reglas se cambian solo en `harness-maestro.md`, no en `CLAUDE.md`.
 - [ ] Si cambió un hook, `test-hooks.mjs` lo cubre.
 - [ ] Se actualizó `README.md` / `CONTRIBUTING.md` si aplica.
 

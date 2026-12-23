@@ -5,6 +5,7 @@
   "description": "Harness de IA reutilizable (reglas, workflows, skills y hooks) para proyectos con agente.",
   "license": "MIT",
   "scripts": {
-    "test:hooks": "node harness/.claude/hooks/test-hooks.mjs"
+    "test:hooks": "node harness/.claude/hooks/test-hooks.mjs",
+    "test:refs": "node scripts/check-harness.mjs"
   }
 }

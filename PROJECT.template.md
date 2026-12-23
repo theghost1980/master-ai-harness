@@ -2,7 +2,7 @@
 
 > **Instrucción para la IA:** Este es el **único archivo específico del proyecto**. Todos los demás archivos del Harness (`CLAUDE.md`, `.agent/rules/`, `skills/`, `hooks/`) son agnósticos y se configuran leyendo este documento.
 >
-> Copia esta plantilla a la raíz del proyecto como **`PROJECT.md`** y complétala. Mantenla corta, veraz y actualizada.
+> Copia esta plantilla a la raíz del proyecto como **`PROJECT.md`** y complétala. Mantenla corta, veraz y actualizada: se carga completa en cada sesión.
 
 ---
 
