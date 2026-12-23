@@ -88,7 +88,7 @@ try {
   ]);
   files('grep sobre privados', 'deny', 'Grep', [{ pattern: 'KEY', path: '.env' }, { pattern: 'KEY', glob: '**/.env*' }, { pattern: 'x', glob: '*.{ts,pem}' }]);
   files('grep normal', 'allow', 'Grep', [{ pattern: '.env' }, { pattern: 'KEY', glob: '!.env' }, { pattern: 'KEY', path: 'src', glob: '*.ts' }]);
-  files('editar guardarraíles', 'ask', 'Edit', ['.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/guard-bash.js']);
+  files('editar guardarraíles', 'ask', 'Edit', ['.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/guard-bash.js', '.claude/scripts/verify.mjs']);
   files('editar resto', 'allow', 'Write', ['.claude/skills/x/SKILL.md', 'src/app.ts']);
   files('notebook privado', 'deny', 'NotebookEdit', [{ notebook_path: '_docs/a.ipynb' }]);
   fs.symlinkSync(path.join(pnpmDir, '_docs'), path.join(pnpmDir, 'publico'), 'junction');
@@ -200,6 +200,27 @@ try {
     const esmDir = project('esm', { 'package.json': '{"type":"module"}' });
     fs.cpSync(hooksDir, path.join(esmDir, '.claude/hooks'), { recursive: true });
     check('el hook arranca', run(path.join(esmDir, '.claude/hooks/guard-bash.js'), payload('git push --force'), esmDir), '2');
+  });
+  group('verificador (scripts/verify.mjs)', () => {
+    const verify = (name, projectMd, args = [], env = {}) => {
+      const dir = project(name, projectMd === null ? {} : { 'PROJECT.md': projectMd, 'ok.js': 'console.log("detalle que no debe verse")', 'mal.js': 'for (let i = 1; i <= 60; i++) console.log("linea " + i); process.exit(3)', 'lento.js': 'setTimeout(() => {}, 20000)' });
+      fs.cpSync(path.join(hooksDir, '..'), path.join(dir, '.claude'), { recursive: true });
+      const res = spawnSync(process.execPath, [path.join(dir, '.claude/scripts/verify.mjs'), ...args], { encoding: 'utf8', cwd: os.tmpdir(), env: { ...process.env, ...env } });
+      return { code: res.status, out: res.stdout };
+    };
+    const md = '- **Verificación rápida:** `node ok.js`\n- **Verificación completa:** `node ok.js` · `node mal.js`\n';
+    const good = verify('v-ok', md);
+    check('todo pasa: exit 0', good.code, 0);
+    check('todo pasa: salida resumida', /VERIFICADO \(rapida\): 1\/1/.test(good.out) && !good.out.includes('detalle'), true);
+    const bad = verify('v-mal', md, ['completa']);
+    check('un fallo: exit 1', bad.code, 1);
+    check('un fallo: muestra el final del log y lo recorta', bad.out.includes('NO VERIFICADO') && bad.out.includes('linea 60') && !/linea 5\n/.test(bad.out), true);
+    check('sin comandos declarados: exit 2', verify('v-vacio', '# nada\n').code, 2);
+    check('sin PROJECT.md: exit 2', verify('v-sin', null).code, 2);
+    check('nivel desconocido: exit 2', verify('v-nivel', md, ['otra']).code, 2);
+    check('comando peligroso no se ejecuta: exit 2', verify('v-peligro', '- **Verificación rápida:** `git push --force`\n').code, 2);
+    const slow = verify('v-lento', '- **Verificación rápida:** `node lento.js`\n', [], { HARNESS_VERIFY_TIMEOUT_MS: '700' });
+    check('tiempo agotado cuenta como fallo', slow.code === 1 && slow.out.includes('tiempo agotado'), true);
   });
   group('settings.json', () => {
     const settings = JSON.parse(fs.readFileSync(path.join(hooksDir, '..', 'settings.json'), 'utf8'));

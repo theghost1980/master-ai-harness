@@ -32,6 +32,7 @@ jobs:
             "harness/.claude/hooks/hook-io.js"
             "harness/.claude/hooks/package.json"
             "harness/.claude/hooks/test-hooks.mjs"
+            "harness/.claude/scripts/verify.mjs"
             "harness/.claude/settings.json"
             "harness/CLAUDE.md"
             "harness/LEARNINGS.md"

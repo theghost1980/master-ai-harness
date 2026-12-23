@@ -7,7 +7,7 @@ description: Criterios prácticos para auditar un MVP antes de cerrarlo o desple
 
 1. **Detección de Momento MVP:**
    - Activa esta revisión si el Human Dev pide cerrar/entregar el MVP, preparar salida a producción/demo o completar el bloque principal de `roadmap.md`.
-   - En **Modo Ahorro**, no corras comandos rutinarios en terminal por iniciativa propia: revisa el código inspeccionado y entrega los comandos exactos para que el Human Dev los ejecute.
+   - Empieza por `node .claude/scripts/verify.mjs completa`, en cualquier modo. En **Modo Ahorro**, limita la lectura a los flujos críticos y a lo que falle, y di qué quedó sin revisar.
 
 2. **Enfoque en Riesgo Real (No Burocracia):**
    - Prioriza fallos que rompan flujos principales, expongan datos/secretos, permitan *prompt injection*, corrompan datos o generen *race conditions*.

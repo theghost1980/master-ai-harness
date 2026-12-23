@@ -79,6 +79,12 @@ for (const file of documents) {
   }
 }
 
+// 5. La plantilla declara lo que verify.mjs lee
+const template = read(path.join(root, 'PROJECT.template.md'));
+for (const field of ['Modo por defecto', 'Verificación rápida', 'Verificación completa']) {
+  if (!template.includes(`**${field}:**`)) errors.push(`PROJECT.template.md no declara "${field}"`);
+}
+
 if (errors.length) {
   console.error(errors.map((e) => `FALTA  ${e}`).join('\n'));
   process.exit(1);

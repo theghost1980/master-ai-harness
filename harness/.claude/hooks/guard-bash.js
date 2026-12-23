@@ -556,7 +556,7 @@ function evaluateSegment(segment, ctx, depth) {
   const writesTo = segment.redirects.filter((r) => r.op !== '<').map((r) => r.target);
   if (WRITE_COMMANDS.has(name) || (name === 'sed' && args.some((a) => /^(-i|--in-place)/.test(a)))) writesTo.push(...args);
   if (writesTo.some(isGuardrailPath)) {
-    results.push(ask('guardrail-edit', 'Modifica los guardarraíles del harness (.claude/hooks o settings).'));
+    results.push(ask('guardrail-edit', 'Modifica los guardarraíles del harness (.claude/hooks, scripts o settings).'));
   }
 
   if (name === 'find') {

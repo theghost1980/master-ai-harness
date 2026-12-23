@@ -63,7 +63,7 @@ function classifyProtectedPath(rawPath) {
 
 /** Archivos que definen los propios guardarraíles: cambiarlos exige confirmación. */
 function isGuardrailPath(rawPath) {
-  return /(^|\/)\.claude\/(hooks(\/|$)|settings(\.local)?\.json$)/i.test(toPosix(rawPath));
+  return /(^|\/)\.claude\/((hooks|scripts)(\/|$)|settings(\.local)?\.json$)/i.test(toPosix(rawPath));
 }
 
 module.exports = { classifyProtectedPath, isGuardrailPath, toPosix };

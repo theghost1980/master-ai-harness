@@ -12,6 +12,6 @@ description: Ejecución segura de scripts administrativos contra base de datos s
    ```
 3. Todo script de escritura debe ser **idempotente** (`upsert` o verificación previa) y nunca ejecutar `DROP`, `TRUNCATE` ni `DELETE` masivos.
 
-## Para el agente (Modo Ahorro)
+## Para el agente (en ambos modos)
 - No ejecutes migraciones contra bases no locales sin autorización.
 - Entrega el SQL exacto al Human Dev para que lo revise y ejecute.

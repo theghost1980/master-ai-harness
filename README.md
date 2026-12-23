@@ -50,7 +50,7 @@ tu-proyecto/
 
 ### 2. Rellena `PROJECT.md` y entiende `LEARNINGS.md` y `HARNESS-SYNC-LOG.md`
 
-- **`PROJECT.md`:** el único archivo específico del proyecto. Complétalo con stack, `Package Manager`, tokens visuales y reglas de negocio. Anota aquí la **URL del repo maestro** (`https://github.com/theghost1980/master-ai-harness`) para futuras sincronizaciones.
+- **`PROJECT.md`:** el único archivo específico del proyecto. Complétalo con stack, `Package Manager`, tokens visuales, reglas de negocio, modo por defecto y **comandos de verificación** (sin ellos, ninguna tarea puede quedar verificada). Anota aquí la **URL del repo maestro** (`https://github.com/theghost1980/master-ai-harness`) para futuras sincronizaciones.
 - **`LEARNINGS.md`:** trae la **base de aprendizajes universales** del harness. **Suma aquí** las trampas y decisiones propias de tu proyecto (máx. 3 líneas por lección, con aprobación del Human Dev). Las lecciones específicas se quedan en tu repositorio local.
 - **`HARNESS-SYNC-LOG.md`:** se mantiene **limpio** como bitácora de sincronizaciones del harness (una entrada cada vez que adoptas cambios del repo maestro).
 
@@ -74,6 +74,7 @@ Si todo pasa, empieza a trabajar: `CLAUDE.md` importa las reglas *always-on*, `P
 - **Control Humano:** `git commit`, `git push`, abrir o mergear PRs, publicar paquetes, descartar cambios y borrar carpetas que no sean artefactos de build **piden tu confirmación**. Push forzado, `reset --hard`, reescritura de historial, despliegues por CLI y SQL destructivo quedan **bloqueados**: los ejecutas tú.
 - **Límite de los hooks:** reducen accidentes, **no son un sandbox**. Un script propio puede eludirlos; compleméntalos con el sandbox del cliente, permisos mínimos en tus credenciales y protección de rama + CI.
 - **Comandos:** `/implement-feature`, `/harness-review`, `/security-audit`, `/mvp-readiness` y `/promote-harness`. El de revisión no se llama `/review` porque ese nombre es del revisor propio de Claude Code.
+- **Verificación con evidencia:** ninguna tarea se da por hecha sin una comprobación real. `node .claude/scripts/verify.mjs` ejecuta los comandos que declares en `PROJECT.md` y resume el resultado en pocas líneas. **Modo Ahorro** hace la comprobación rápida; **Modo Completo**, toda la suite más `/harness-review`. Los cambios sensibles (permisos, dinero, migraciones) siempre pasan la completa.
 - **Cierre de MVP:** El agente detecta el cierre de MVP, ejecuta `/mvp-readiness` y guía la sincronización según tu rol (owner vs. adoptante).
 
 ## Estructura del repositorio
@@ -117,6 +118,7 @@ master-ai-harness/                 # Repo maestro (este repositorio)
         │   ├── hook-io.js             # contrato permitir/preguntar/bloquear
         │   ├── package.json           # CommonJS aunque el proyecto sea ESM
         │   └── test-hooks.mjs
+        ├── scripts/verify.mjs         # verificación con salida resumida
         └── skills/
             ├── architecture-dry/SKILL.md
             ├── db-script-recipe/SKILL.md

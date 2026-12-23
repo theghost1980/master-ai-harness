@@ -11,9 +11,12 @@ trigger: always_on
 5. **Control Humano:** Prohibido ejecutar `git commit`, `git push`, `git reset --hard`, despliegues por CLI o sentencias SQL destructivas (`DROP`, `TRUNCATE`, `DELETE`) sin autorización explícita del Human Dev.
 6. **Arquitectura DRY:** Centraliza esquemas de validación (ej. Zod) y tipos compartidos; nunca expongas secretos ni lógica privilegiada en componentes cliente.
 7. **Detección Automática de Cierre de MVP:** Cuando detectes que el proyecto está por cerrar o entregar un MVP (o pasar a producción), **detente antes de darlo por terminado**, avisa al Human Dev y activa la auditoría `/mvp-readiness` (apoyada en la skill `mvp-audit`), que incluye el registro de aprendizajes y la sincronización con el repo maestro según el rol del Human Dev (owner o adoptante).
-8. **Modos de Operación del Harness (Modo Completo vs. Modo Ahorro):**
-   - **Modo Ahorro:** El agente prioriza ahorro de cuota y contexto. Evita ejecutar comandos rutinarios en terminal (`typecheck`, `build`, `test`, `install`) por iniciativa propia y delega su ejecución al Human Dev indicando el comando exacto; entrega salidas concisas y centradas en los archivos tocados.
-   - **Modo Completo:** El agente puede ejecutar comprobaciones no destructivas permitidas y realizar revisiones detalladas bajo demanda o en hitos clave.
+8. **Verificación y Modos de Operación:** La exigencia es la misma en ambos modos; solo cambia el gasto. El modo activo es el que pida el Human Dev en la sesión; si no, el de `PROJECT.md`; si no, Ahorro.
+   - **Sin evidencia no hay tarea terminada.** Evidencia es la salida real de `node .claude/scripts/verify.mjs` o el resultado que aporte el Human Dev. Nunca afirmes que algo compila o pasa sin haberlo visto. Si falta, marca la tarea `[~]` (pendiente de verificar) y da el comando exacto.
+   - **Modo Ahorro:** verificación rápida (`verify.mjs`) una sola vez, al cerrar la tarea; respuestas concisas, centradas en los archivos tocados.
+   - **Modo Completo:** verificación completa (`verify.mjs completa`) y `/harness-review` antes de cerrar.
+   - **En ambos, verificación completa** si el cambio toca autenticación, permisos, dinero, migraciones o borrado de datos, y antes de cerrar un MVP.
+   - **No rebajes el listón para que pase:** prohibido desactivar tests, silenciar tipos o cambiar los comandos de verificación sin aprobación del Human Dev.
 9. **Aprendizaje Continuo Ligero (Instincts):** Al resolver un bug complejo, trampa de entorno (OS/PowerShell/SSR/DB) o decisión técnica crítica, propone añadir una regla en `LEARNINGS.md` (máximo 3 líneas, concisa y accionable) previa aprobación del Human Dev.
 10. **Economía de Contexto y Cierre:** Aplica la skill `task-closure` antes de leer archivos de más de 200 líneas y antes de dar por terminada cada tarea de `roadmap.md`.
 11. **Procedimientos y Skills:** Los workflows viven en `.agent/workflows/` y las skills en `.claude/skills/*/SKILL.md`. Si tu cliente no los carga por sí mismo, lee el que corresponda antes de empezar.

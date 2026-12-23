@@ -9,7 +9,6 @@ Bitácora de sincronización entre este proyecto y el **Master Harness** (fuente
 
 - **Versión del harness en este proyecto:** `[vX.Y]`
 - **Última sincronización con el maestro:** `[fecha o "pendiente"]`
-- **Modo de operación por defecto:** Modo Ahorro
 
 ## Historial
 

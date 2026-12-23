@@ -50,7 +50,7 @@ your-project/
 
 ### 2. Fill in `PROJECT.md` and understand `LEARNINGS.md` and `HARNESS-SYNC-LOG.md`
 
-- **`PROJECT.md`:** the only project-specific file. Fill it with the stack, `Package Manager`, design tokens and business rules. Record the **master repo URL** (`https://github.com/theghost1980/master-ai-harness`) here for future syncs.
+- **`PROJECT.md`:** the only project-specific file. Fill it with the stack, `Package Manager`, design tokens, business rules, default mode and **verification commands** (without them, no task can be marked as verified). Record the **master repo URL** (`https://github.com/theghost1980/master-ai-harness`) here for future syncs.
 - **`LEARNINGS.md`:** ships with the **base of universal learnings** from the harness. **Add your project's** traps and decisions here (max. 3 lines per lesson, with Human Dev approval). Project-specific lessons stay in your local repository.
 - **`HARNESS-SYNC-LOG.md`:** keep it **clean** as the harness sync log (one entry each time you adopt changes from the master repo).
 
@@ -74,6 +74,7 @@ If everything passes, start working: `CLAUDE.md` imports the *always-on* rules, 
 - **Human Control:** `git commit`, `git push`, opening or merging PRs, publishing packages, discarding changes and deleting folders other than build artifacts **ask for your confirmation**. Force pushes, `reset --hard`, history rewrites, CLI deploys and destructive SQL stay **blocked**: you run those yourself.
 - **Hook limits:** they reduce accidents, they are **not a sandbox**. A custom script can get around them; pair them with your client's sandbox, least-privilege credentials, and branch protection + CI.
 - **Commands:** `/implement-feature`, `/harness-review`, `/security-audit`, `/mvp-readiness` and `/promote-harness`. The review one is not called `/review` because that name belongs to Claude Code's own reviewer.
+- **Evidence-based verification:** no task counts as done without a real check. `node .claude/scripts/verify.mjs` runs the commands you declare in `PROJECT.md` and sums up the result in a few lines. **Savings mode** (`Ahorro`) runs the quick check; **Full mode** (`Completo`) runs the whole suite plus `/harness-review`. Sensitive changes (permissions, money, migrations) always go through the full check.
 - **MVP Closure:** the agent detects MVP closure, runs `/mvp-readiness` and guides the sync according to your role (owner vs. adopter).
 
 ## Repository structure
@@ -117,6 +118,7 @@ master-ai-harness/                 # Master repo (this repository)
         │   ├── hook-io.js             # allow/ask/block contract
         │   ├── package.json           # CommonJS even in ESM projects
         │   └── test-hooks.mjs
+        ├── scripts/verify.mjs         # verification with condensed output
         └── skills/
             ├── architecture-dry/SKILL.md
             ├── db-script-recipe/SKILL.md
