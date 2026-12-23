@@ -2,114 +2,74 @@
 'use strict';
 
 /**
- * PreToolUse hook — matcher: "Read|Edit|Write|MultiEdit"
+ * PreToolUse hook — matcher: "Read|Edit|Write|MultiEdit|NotebookEdit|Grep"
  *
- * Bloquea leer/editar archivos de secretos o privados (Regla 4).
- * Entrada: JSON por stdin con `tool_input.file_path` (o `path`/`notebook_path`).
- *
- * Salida: exit 0 => permitir | exit 2 => bloquear.
- *
- * Reglas:
- *  - `.env` y variantes (`.env.local`, `.env.production`, ...) excepto las
- *    plantillas permitidas (`.env.example`, `.env.sample`, `.env.template`, `.env.dist`).
- *  - Claves/certificados: `.pem`, `.key`, `.p12`, `.pfx`, `.keystore`, `.jks`.
- *  - Credenciales: `service-account*` (cualquier extensión).
- *  - Nombres con SENSITIVE/SECRET (token, no subcadena), salvo el propio hook.
- *  - Contenido de `_docs/`.
- *  - Claves SSH privadas.
+ *  - Bloquea leer, buscar en o editar archivos privados (Regla 4), también a
+ *    través de un enlace simbólico. Ver protected-paths.js.
+ *  - Pide confirmación antes de modificar los propios guardarraíles.
  */
 
-const SECRET_TOKEN = /(^|[^a-z])(sensitive|secret)([^a-z]|$)/i;
+const fs = require('fs');
+const path = require('path');
+const { classifyProtectedPath, isGuardrailPath } = require('./protected-paths');
+const { runHook } = require('./hook-io');
 
-// Archivos permitidos dentro de la familia .env
-const ENV_ALLOWED = /^\.env\.(example|sample|template|dist)$/i;
+const READ_ONLY_TOOLS = new Set(['Read', 'Grep']);
 
-// Extensiones de claves/certificados
-const KEY_EXT = /\.(pem|key|p12|pfx|keystore|jks)$/i;
-
-// Único archivo del harness que contiene "secret" en el nombre pero no es un secreto.
-const HARNESS_SELF = 'guard-secret-files.js';
-
-function toPosix(p) {
-  return String(p).replace(/\\/g, '/');
+/** Ruta real si existe; `null` si aún no existe o no se puede resolver. */
+function resolveLink(target, cwd) {
+  try {
+    return fs.realpathSync(path.resolve(cwd, target));
+  } catch {
+    return null;
+  }
 }
 
-function basename(p) {
-  const parts = toPosix(p).split('/');
-  return parts[parts.length - 1] || '';
+/** `*.{ts,pem}` -> `*.ts`, `*.pem` */
+function expandBraces(pattern) {
+  const m = pattern.match(/^(.*?)\{([^{}]*)\}(.*)$/);
+  return m ? m[2].split(',').flatMap((option) => expandBraces(m[1] + option + m[3])) : [pattern];
+}
+
+/** Patrones incluidos por el `glob` de Grep; los que empiezan por "!" excluyen. */
+function includedGlobs(glob) {
+  const patterns = String(glob || '').match(/(?:\{[^}]*\}|[^\s,{])+/g) || [];
+  return patterns.filter((g) => !g.startsWith('!')).flatMap(expandBraces);
 }
 
 function evaluate(input) {
-  const ti = (input && input.tool_input) || {};
-  const raw = ti.file_path || ti.path || ti.notebook_path || '';
-  if (!raw) return { decision: 'allow' };
+  const toolInput = input.tool_input || {};
+  const target = toolInput.file_path || toolInput.path || toolInput.notebook_path;
+  const cwd = input.cwd || process.cwd();
 
-  const norm = toPosix(raw);
-  const lower = norm.toLowerCase();
-  const base = basename(norm);
-  const baseLower = base.toLowerCase();
-
-  // 1) .env y variantes (salvo plantillas permitidas)
-  if (/^\.env($|\.)/i.test(base) && !ENV_ALLOWED.test(base)) {
-    return deny('env', 'Archivo .env (o variante) protegido. Usa .env.example.', raw);
+  const candidates = includedGlobs(toolInput.glob);
+  if (target) {
+    candidates.push(target);
+    const real = resolveLink(target, cwd);
+    // Solo la parte propia del proyecto: que el repo viva bajo una ruta llamada
+    // `_docs` no convierte en privado todo su contenido.
+    const realCwd = resolveLink('.', cwd);
+    if (real) {
+      const relative = realCwd ? path.relative(realCwd, real) : real;
+      candidates.push(relative.startsWith('..') ? real : relative);
+    }
   }
 
-  // 2) Claves y certificados
-  if (KEY_EXT.test(base)) {
-    return deny('key-file', 'Clave/certificado privado protegido.', raw);
+  for (const candidate of candidates) {
+    const hit = classifyProtectedPath(candidate);
+    if (hit) return { decision: 'deny', rule: hit.rule, reason: `${hit.reason} Archivo: ${candidate}` };
   }
 
-  // 3) Credenciales de service account (cualquier extensión)
-  if (/service-account/i.test(base)) {
-    return deny('service-account', 'Credenciales de service account protegidas.', raw);
+  if (!READ_ONLY_TOOLS.has(input.tool_name) && candidates.some(isGuardrailPath)) {
+    return {
+      decision: 'ask',
+      rule: 'guardrail-edit',
+      reason: `Se va a modificar un guardarraíl del harness: ${target}`,
+    };
   }
-
-  // 4) Nombres con SENSITIVE / SECRET como token (salvo el propio hook)
-  if (base !== HARNESS_SELF && SECRET_TOKEN.test(baseLower)) {
-    return deny('secret-name', 'Archivo marcado como SENSITIVE/SECRET.', raw);
-  }
-
-  // 5) Carpeta _docs/ (no afecta a docs/ ni a documentación pública)
-  if (/(^|\/)_docs(\/|$)/.test(lower)) {
-    return deny('_docs', 'El contenido de _docs/ es privado.', raw);
-  }
-
-  // 6) Claves SSH privadas
-  if (/(^|\/)(id_rsa|id_dsa|id_ecdsa|id_ed25519)$/.test(baseLower) || /(^|\/)\.ssh\//.test(lower)) {
-    return deny('ssh-key', 'Claves SSH privadas protegidas.', raw);
-  }
-
   return { decision: 'allow' };
 }
 
-function deny(rule, reason, path) {
-  return { decision: 'deny', rule, reason, path };
-}
-
-function main() {
-  let raw = '';
-  process.stdin.setEncoding('utf8');
-  process.stdin.on('data', (chunk) => (raw += chunk));
-  process.stdin.on('end', () => {
-    let input = {};
-    try {
-      input = raw ? JSON.parse(raw) : {};
-    } catch {
-      process.exit(0);
-    }
-    const result = evaluate(input);
-    if (result.decision === 'deny') {
-      process.stderr.write(
-        `[guard-secret-files] BLOQUEADO (${result.rule}): ${result.reason}\n` +
-          `Archivo: ${result.path}\n` +
-          `Los secretos y archivos privados no se leen, editan ni muestran (Regla 4).\n`
-      );
-      process.exit(2);
-    }
-    process.exit(0);
-  });
-}
-
-if (require.main === module) main();
+if (require.main === module) runHook('guard-secret-files', evaluate);
 
 module.exports = { evaluate };

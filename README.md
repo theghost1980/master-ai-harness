@@ -71,7 +71,8 @@ Si todo pasa, empieza a trabajar: el agente leerá `PROJECT.md` y `LEARNINGS.md`
 - **Detención ante Contradicciones:** Si surge un conflicto entre una librería/comando y `PROJECT.md`, el agente se detiene y consulta al Human Dev. El hook `guard-bash` bloquea, por ejemplo, usar `npm` cuando `PROJECT.md` declara `pnpm`.
 - **Política Build vs. Install:** Exige auditar vulnerabilidades y necesidad real antes de instalar paquetes externos; prioriza construir componentes y clientes ligeros a mano cuando no haya alternativas sólidas y seguras.
 - **Protección de Secretos:** Bloquea lectura/edición de `.env*` y llaves privadas tanto en herramientas de archivo como en comandos PowerShell/Bash, e impide volcar variables de entorno o filtrar `.env` por terminal.
-- **Control Humano:** `git commit/push`, resets destructivos, despliegues por CLI y SQL destructivo quedan bloqueados hasta que el Human Dev autorice.
+- **Control Humano:** `git commit`, `git push`, abrir o mergear PRs, publicar paquetes, descartar cambios y borrar carpetas que no sean artefactos de build **piden tu confirmación**. Push forzado, `reset --hard`, reescritura de historial, despliegues por CLI y SQL destructivo quedan **bloqueados**: los ejecutas tú.
+- **Límite de los hooks:** reducen accidentes, **no son un sandbox**. Un script propio puede eludirlos; compleméntalos con el sandbox del cliente, permisos mínimos en tus credenciales y protección de rama + CI.
 - **Cierre de MVP:** El agente detecta el cierre de MVP, ejecuta `/mvp-readiness` y guía la sincronización según tu rol (owner vs. adoptante).
 
 ## Estructura del repositorio
@@ -107,8 +108,12 @@ master-ai-harness/                 # Repo maestro (este repositorio)
     └── .claude/
         ├── settings.json
         ├── hooks/
-        │   ├── guard-bash.js
-        │   ├── guard-secret-files.js
+        │   ├── guard-bash.js          # decide sobre comandos Bash y PowerShell
+        │   ├── guard-secret-files.js  # decide sobre lectura/edición de archivos
+        │   ├── shell-parse.js         # separa la línea en comandos reales
+        │   ├── protected-paths.js     # qué archivos son privados
+        │   ├── hook-io.js             # contrato permitir/preguntar/bloquear
+        │   ├── package.json           # CommonJS aunque el proyecto sea ESM
         │   └── test-hooks.mjs
         └── skills/
             ├── architecture-dry/SKILL.md
@@ -150,6 +155,8 @@ Ver **[`CONTRIBUTING.md`](./CONTRIBUTING.md)** para el flujo detallado. Reglas r
 
 ## Requisitos
 - **Node.js 18+** (hooks y `test-hooks.mjs`; el CI usa Node 20).
+- **Claude Code 2.1.295+**: `settings.json` usa `onFailure: "block"` para que un hook que falle bloquee en lugar de dejar pasar.
+- Al actualizar el harness en un proyecto, copia **juntos** `.claude/hooks/` completo y `.claude/settings.json`.
 - Un cliente de agente compatible con reglas/skills/hooks (p. ej. Claude Code).
 
 ## Verificar los hooks localmente
@@ -164,7 +171,7 @@ node .claude/hooks/test-hooks.mjs
 ```
 
 ## Integración continua
-El workflow `.github/workflows/hooks-test.yml` ejecuta la suite de hooks y valida `package.json`, `harness/.claude/settings.json` y `.github/branch-protection-main.json` en cada **push a `main`** y en cada **pull request**.
+El workflow `.github/workflows/hooks-test.yml` ejecuta la suite de hooks y valida `package.json`, `harness/.claude/hooks/package.json`, `harness/.claude/settings.json` y `.github/branch-protection-main.json` en cada **push a `main`** y en cada **pull request**.
 
 ## Protección de `main` (repo maestro)
 El archivo `.github/branch-protection-main.json` define la protección de la rama `main` (PR obligatorio, force pushes bloqueados y el status check **`Hooks Test`** exigido). Se aplica con:
