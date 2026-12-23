@@ -71,7 +71,8 @@ If everything passes, start working: the agent will read `PROJECT.md` and `LEARN
 - **Stop on Contradictions:** if a library/command conflicts with `PROJECT.md`, the agent stops and asks the Human Dev. The `guard-bash` hook blocks, for example, using `npm` when `PROJECT.md` declares `pnpm`.
 - **Build vs. Install Policy:** requires auditing vulnerabilities and real need before installing external packages; prefers hand-building small components and clients when no solid, safe alternative exists.
 - **Secret Protection:** blocks reading/editing `.env*` and private keys both in file tools and in PowerShell/Bash commands, and prevents dumping environment variables or leaking `.env` via the terminal.
-- **Human Control:** `git commit/push`, destructive resets, CLI deploys and destructive SQL stay blocked until the Human Dev authorizes.
+- **Human Control:** `git commit`, `git push`, opening or merging PRs, publishing packages, discarding changes and deleting folders other than build artifacts **ask for your confirmation**. Force pushes, `reset --hard`, history rewrites, CLI deploys and destructive SQL stay **blocked**: you run those yourself.
+- **Hook limits:** they reduce accidents, they are **not a sandbox**. A custom script can get around them; pair them with your client's sandbox, least-privilege credentials, and branch protection + CI.
 - **MVP Closure:** the agent detects MVP closure, runs `/mvp-readiness` and guides the sync according to your role (owner vs. adopter).
 
 ## Repository structure
@@ -107,8 +108,12 @@ master-ai-harness/                 # Master repo (this repository)
     └── .claude/
         ├── settings.json
         ├── hooks/
-        │   ├── guard-bash.js
-        │   ├── guard-secret-files.js
+        │   ├── guard-bash.js          # decides on Bash and PowerShell commands
+        │   ├── guard-secret-files.js  # decides on file reads/edits
+        │   ├── shell-parse.js         # splits the line into real commands
+        │   ├── protected-paths.js     # which files are private
+        │   ├── hook-io.js             # allow/ask/block contract
+        │   ├── package.json           # CommonJS even in ESM projects
         │   └── test-hooks.mjs
         └── skills/
             ├── architecture-dry/SKILL.md
@@ -150,6 +155,8 @@ See **[`CONTRIBUTING.md`](./CONTRIBUTING.md)** for the detailed flow. Quick rule
 
 ## Requirements
 - **Node.js 18+** (hooks and `test-hooks.mjs`; CI uses Node 20).
+- **Claude Code 2.1.295+**: `settings.json` uses `onFailure: "block"` so a failing hook blocks instead of letting the action through.
+- When updating the harness in a project, copy the whole `.claude/hooks/` folder and `.claude/settings.json` **together**.
 - An agent client compatible with rules/skills/hooks (e.g. Claude Code).
 
 ## Run the hooks locally
@@ -164,7 +171,7 @@ node .claude/hooks/test-hooks.mjs
 ```
 
 ## Continuous Integration
-The `.github/workflows/hooks-test.yml` workflow runs the hooks suite and validates `package.json`, `harness/.claude/settings.json` and `.github/branch-protection-main.json` on every **push to `main`** and every **pull request**.
+The `.github/workflows/hooks-test.yml` workflow runs the hooks suite and validates `package.json`, `harness/.claude/hooks/package.json`, `harness/.claude/settings.json` and `.github/branch-protection-main.json` on every **push to `main`** and every **pull request**.
 
 ## `main` branch protection (master repo)
 The `.github/branch-protection-main.json` file defines `main` branch protection (pull request required, force pushes blocked and the **`Hooks Test`** status check required). Apply it with:

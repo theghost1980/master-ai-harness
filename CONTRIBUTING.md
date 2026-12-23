@@ -34,7 +34,7 @@ node harness/.claude/hooks/test-hooks.mjs
 npm run test:hooks
 ```
 
-La suite valida secretos, coherencia de package manager, git/DB/despliegues y limpiezas `rm`. El CI (`.github/workflows/hooks-test.yml`) corre lo mismo en cada push a `main` y en cada PR, además de validar `package.json` y `harness/.claude/settings.json`.
+La suite valida secretos, coherencia de package manager, git/DB/despliegues y borrados, en Bash y PowerShell. Al añadir una regla, cubre lo que debe frenar **y** el uso legítimo parecido que debe seguir pasando. El CI (`.github/workflows/hooks-test.yml`) corre lo mismo en cada push a `main` y en cada PR, además de validar `package.json`, `harness/.claude/hooks/package.json` y `harness/.claude/settings.json`.
 
 ## Flujo para proponer un cambio
 

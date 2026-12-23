@@ -27,6 +27,10 @@ jobs:
           files=(
             "harness/.claude/hooks/guard-bash.js"
             "harness/.claude/hooks/guard-secret-files.js"
+            "harness/.claude/hooks/shell-parse.js"
+            "harness/.claude/hooks/protected-paths.js"
+            "harness/.claude/hooks/hook-io.js"
+            "harness/.claude/hooks/package.json"
             "harness/.claude/hooks/test-hooks.mjs"
             "harness/.claude/settings.json"
             "harness/CLAUDE.md"
@@ -66,7 +70,7 @@ jobs:
 
       - name: Validar archivos JSON
         run: |
-          node -e "const fs=require('fs');for(const f of ['package.json','harness/.claude/settings.json','.github/branch-protection-main.json']){JSON.parse(fs.readFileSync(f,'utf8'));console.log('JSON OK:',f);}"
+          node -e "const fs=require('fs');for(const f of ['package.json','harness/.claude/hooks/package.json','harness/.claude/settings.json','.github/branch-protection-main.json']){JSON.parse(fs.readFileSync(f,'utf8'));console.log('JSON OK:',f);}"
 
       - name: Ejecutar suite de pruebas de los hooks
         run: npm run test:hooks
