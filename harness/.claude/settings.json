@@ -55,6 +55,7 @@
       "PowerShell(git commit*)",
       "PowerShell(git push*)",
       "Edit(.claude/hooks/**)",
+      "Edit(.claude/scripts/**)",
       "Edit(.claude/settings*.json)"
     ]
   },
@@ -67,7 +68,7 @@
             "type": "command",
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-bash.js"],
-            "timeout": 15,
+            "timeout": 60,
             "onFailure": "block"
           }
         ]
@@ -79,7 +80,7 @@
             "type": "command",
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-secret-files.js"],
-            "timeout": 15,
+            "timeout": 60,
             "onFailure": "block"
           }
         ]

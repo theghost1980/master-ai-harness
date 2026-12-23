@@ -34,4 +34,5 @@ Revisión enfocada en riesgo real, no en estilo. Entrega hallazgos clasificados:
 ## Salida
 - Lista de hallazgos por severidad, con archivo y línea.
 - Recomendación: aprobar, aprobar con cambios menores o rehacer.
+- Indica si el código está verificado (regla 8): una revisión por lectura no sustituye a los tests.
 - No ejecutes `git commit`/`push` sin autorización.

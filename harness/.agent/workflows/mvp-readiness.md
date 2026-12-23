@@ -8,6 +8,8 @@ Ejecuta esta auditoría antes de dar por terminado un MVP o promoverlo a producc
 - `[MEJORA]`
 - `[OK]`
 
+Antes de auditar, ejecuta `node .claude/scripts/verify.mjs completa` e incluye su resultado. Si no pasa o no se puede ejecutar, es un `[BLOQUEANTE MVP]`.
+
 ## 1. Lógica de Negocio y Lógica de UI
 - Revisa reglas de negocio, cálculos, estados límite, permisos, autorizaciones y transiciones inválidas.
 - Aplica `numeric-integrity` si hay montos, monedas, tasas, fechas/zonas horarias o reservas.

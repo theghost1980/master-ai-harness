@@ -24,6 +24,7 @@ Gracias por mejorar el harness. Este repositorio es la **fuente maestra**: los c
 | Comandos | `harness/.claude/skills/<comando>/SKILL.md` | Puntero a su workflow; no duplica el contenido |
 | Skills | `harness/.claude/skills/*/SKILL.md` | Conocimiento especializado |
 | Hooks | `harness/.claude/hooks/` | Guardarraíles ejecutables |
+| Scripts | `harness/.claude/scripts/` | Verificación con salida resumida (se prueba en `test-hooks.mjs`) |
 | Config del agente | `harness/.claude/settings.json` | Permisos y hooks |
 | Plantillas | `PROJECT.template.md`, `roadmap.template.md`, `gitignore.template`, `README.md` | Documentación base y arranque de proyecto |
 

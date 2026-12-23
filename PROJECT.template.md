@@ -38,5 +38,11 @@ src/
 └── config/         # Constantes públicas, tokens y configuración estática
 ```
 
-## 5. Estado y Planificación
+## 5. Verificación
+> El agente ejecuta estos comandos con `node .claude/scripts/verify.mjs [completa]`. Ponlos entre comillas invertidas, en la misma línea, y ajústalos a tu proyecto. La rápida debe incluir algún test, no solo tipos. Modos: Ahorro o Completo.
+- **Modo por defecto:** Ahorro
+- **Verificación rápida:** `pnpm typecheck` · `pnpm vitest run --changed`
+- **Verificación completa:** `pnpm lint` · `pnpm typecheck` · `pnpm vitest run` · `pnpm build`
+
+## 6. Estado y Planificación
 - **Roadmap activo:** Ver `roadmap.md` en la raíz del repositorio.
