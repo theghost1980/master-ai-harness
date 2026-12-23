@@ -120,6 +120,10 @@ try {
   commands('sin PROJECT.md, decide el lockfile', 'deny', ['npm install axios'], { cwd: lockDir });
   commands('sin PROJECT.md ni lockfile no se inventa', 'allow', ['npm install axios', 'pnpm install'], { cwd: emptyDir });
 
+  commands('cd a otro repo usa su package manager', 'allow', ['cd ../npm && npm test', `cd "${npmDir}" && npm test`, 'pushd ../npm; npm test', 'cd "$DIR" && npm test', 'bash -c "cd ../npm && npm test"']);
+  commands('cd a otro repo que lo contradice', 'deny', ['cd ../npm && pnpm test', 'cd sub && npm test', 'cd ../npm && npm test && cd ../pnpm && npm test']);
+  commands('cd en PowerShell', 'allow', ['Set-Location -Path ..\\npm; npm test'], { tool: 'PowerShell' });
+
   console.log('\nguard-bash: git y GitHub');
   commands('lectura y trabajo local', 'allow', [
     'git status', 'git diff', 'git log --grep=push', 'git branch', 'git fetch', 'git add src/a.ts', 'git switch -c x', 'git checkout main', 'git restore --staged a.ts',
@@ -152,11 +156,11 @@ try {
   commands('publicar o aplicar en remoto', 'ask', ['pnpm publish', 'supabase db push']);
 
   console.log('\nguard-bash: borrados y disco');
-  commands('artefactos', 'allow', ['rm -rf node_modules', 'rm -rf .next dist', 'rm -fr build', 'rm -r -f coverage', 'rm -rf packages/a/dist/*', 'rm -rf "./dist"', 'rm build.log', 'Remove-Item -Recurse -Force dist']);
+  commands('artefactos', 'allow', ['rm -rf node_modules', 'rm -rf .next dist', 'rm -fr build', 'rm -r -f coverage', 'rm -rf packages/a/dist/*', 'rm -rf "./dist"', 'rm build.log', 'Remove-Item -Recurse -Force dist', 'cd sub && rm -rf ../dist']);
   commands('otras carpetas', 'ask', ['rm -rf src', 'rm -r src', 'rm -rf ../otro/dist', 'rm -rf "$DIR"', 'rm -rf $X/dist', 'rm -rf dist src', 'find . -delete', 'find . -name x | xargs rm -rf', 'npx rimraf src']);
   commands('rutas críticas', 'deny', [
     'rm -rf /', 'rm -rf /*', 'rm -rf ~', 'rm -rf "$HOME"', 'rm -rf *', 'rm -rf .', 'rm -rf ./', 'rm -rf ..', 'rm -rf dist/..', 'rm -rf C:\\', 'rm -rf /home', 'rm -rf /etc/x',
-    'rm -rf .git', 'sudo rm -rf /', 'cd x && rm -rf dist && rm -rf /', 'bash -c "rm -rf /"',
+    'rm -rf .git', 'sudo rm -rf /', 'cd x && rm -rf dist && rm -rf /', 'bash -c "rm -rf /"', 'cd .. && rm -rf pnpm', 'cd / && rm -rf dist', 'cd ~ && rm -rf *',
   ]);
   commands('disco y permisos', 'deny', ['chmod 777 x', 'chmod -R 777 .', 'mkfs.ext4 /dev/sda', 'dd if=/dev/zero of=/dev/sda']);
   commands('tocar guardarraíles', 'ask', ['echo x > .claude/settings.json', 'rm .claude/hooks/guard-bash.js', "sed -i 's/a/b/' .claude/hooks/guard-bash.js"]);

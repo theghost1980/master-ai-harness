@@ -410,32 +410,39 @@ const BUILD_ARTIFACTS = new Set([
 ]);
 const SYSTEM_DIR = /^(\/(etc|usr|bin|sbin|lib|lib64|boot|sys|proc|dev|opt|root|system|library)|[a-z]:\/(windows|program files( \(x86\))?|programdata))(\/|$)/;
 
-/** Ruta absoluta en formato posix y minúsculas, solo para comparar. */
-function toAbsolute(target, cwd) {
+/** Ruta absoluta en formato posix, con `~`, `$HOME` y `$PWD` resueltos. */
+function resolvePath(target, cwd) {
   let p = toPosix(target)
     .replace(/^~(?=\/|$)|^\$\{?HOME\}?(?=\/|$)|^\$env:USERPROFILE(?=\/|$)|^%USERPROFILE%(?=\/|$)/i, toPosix(os.homedir()))
     .replace(/^\$\{?PWD\}?(?=\/|$)/, toPosix(cwd));
   const base = toPosix(path.resolve(cwd));
   if (/^[a-z]:/i.test(base)) p = p.replace(/^\/([a-z])(?=\/|$)/i, '$1:'); // Git Bash: /c/x
   if (!/^([a-z]:|\/)/i.test(p)) p = `${base}/${p}`;
-  p = path.posix.normalize(p).toLowerCase();
-  return p.replace(/\/+$/, '') || '/';
+  return path.posix.normalize(p);
 }
 
-function classifyRemoval(target, cwd) {
+/** Igual que `resolvePath`, en minúsculas y sin barra final: solo para comparar. */
+function toAbsolute(target, cwd) {
+  return resolvePath(target, cwd).toLowerCase().replace(/\/+$/, '') || '/';
+}
+
+/** `projectCwd` es la carpeta de la sesión; `cwd`, la vigente tras los `cd` del comando. */
+function classifyRemoval(target, { cwd, projectCwd }) {
   const withoutGlob = target.replace(/(^|[\\/])(\*|\.\*|\*\.\*)$/, '$1') || '.';
   const abs = toAbsolute(withoutGlob, cwd);
-  const project = toAbsolute('.', cwd);
+  const roots = [toAbsolute('.', cwd), toAbsolute('.', projectCwd)];
   const home = toAbsolute('~', cwd);
   const isAncestor = (dir) => dir === abs || dir.startsWith(abs === '/' ? '/' : `${abs}/`);
   const depth = abs.split('/').filter(Boolean).length - (/^[a-z]:/.test(abs) ? 1 : 0);
 
-  if (depth <= 1 || isAncestor(project) || isAncestor(home) || SYSTEM_DIR.test(abs) || /\/\.git(\/|$)/.test(abs)) {
+  if (depth <= 1 || roots.some(isAncestor) || isAncestor(home) || SYSTEM_DIR.test(abs) || /\/\.git(\/|$)/.test(abs)) {
     return deny('rm-destructive', `Borrado recursivo sobre una ruta crítica: ${target}`);
   }
-  if (!/[$%]/.test(target) && abs.startsWith(`${project}/`)) {
-    const inside = abs.slice(project.length + 1).split('/');
-    if (inside.some((part) => BUILD_ARTIFACTS.has(part))) return null;
+  if (!/[$%]/.test(target)) {
+    const insideArtifact = roots.some(
+      (root) => abs.startsWith(`${root}/`) && abs.slice(root.length + 1).split('/').some((part) => BUILD_ARTIFACTS.has(part))
+    );
+    if (insideArtifact) return null;
   }
   return ask('rm-recursive', `Borrado recursivo de ${target}: no es un artefacto de build conocido.`);
 }
@@ -459,7 +466,7 @@ function checkRemoval(name, args, unwrapped, ctx) {
       ? ask('rm-recursive', 'Borrado recursivo cuyo objetivo se decide en tiempo de ejecución.')
       : null;
   }
-  return worst(targets.map((t) => classifyRemoval(t, ctx.cwd)));
+  return worst(targets.map((t) => classifyRemoval(t, ctx)));
 }
 
 // ---------------------------------------------------------------- Evaluación
@@ -472,7 +479,7 @@ function worst(results) {
 function checkPackageManager(name, args, ctx) {
   if (!ALL_PMS.includes(name)) return null;
   const isVersionQuery = args.length === 1 && /^(-v|--version)$/.test(args[0]);
-  if (!isVersionQuery) {
+  if (!isVersionQuery && !ctx.cwdUnknown) {
     if (ctx.declaredPm === undefined) ctx.declaredPm = getDeclaredPackageManager(ctx.cwd);
     if (ctx.declaredPm && ctx.declaredPm.pm !== name) {
       return deny(
@@ -569,23 +576,47 @@ function evaluateSegment(segment, ctx, depth) {
   const tool = nestedToolCommand(name, args);
   if (tool) results.push(recurse(tool));
   const nested = nestedShellSource(name, args, segment);
-  if (nested) results.push(evaluateSource(nested.source, nested.dialect, ctx.cwd, depth + 1));
+  if (nested) results.push(evaluateSource(nested.source, nested.dialect, ctx, depth + 1));
 
   return worst(results);
 }
 
-function evaluateSource(source, dialect, cwd, depth) {
+/** Sigue los `cd` del comando: lo que viene después se evalúa en esa carpeta. */
+function trackDirectory(segment, ctx) {
+  const { words } = unwrap(segment.words);
+  const name = words.length ? commandName(words[0]) : '';
+  if (name === 'popd' || name === 'pop-location') {
+    ctx.cwdUnknown = true;
+    return;
+  }
+  if (!['cd', 'chdir', 'pushd', 'set-location', 'sl', 'push-location'].includes(name)) return;
+  const args = words.slice(1).filter((a) => !/^(-(Path|LiteralPath|P|L)|--|\/d)$/i.test(a));
+  const next = resolvePath(args[0] || '~', ctx.cwd);
+  ctx.declaredPm = undefined;
+  ctx.cwdUnknown = args[0] === '-' || /[$%]/.test(next); // `cd "$DIR"`: no se puede saber
+  if (!ctx.cwdUnknown) ctx.cwd = next;
+}
+
+function evaluateSource(source, dialect, { cwd, projectCwd }, depth) {
   if (depth > MAX_DEPTH) return ask('too-complex', 'Comando demasiado anidado para analizarlo.');
   const { segments, incomplete } = parseCommands(source, dialect);
   const heads = segments.map((s) => s.words.map(commandName));
   const ctx = {
     cwd,
+    projectCwd,
+    cwdUnknown: false,
     declaredPm: undefined, // se resuelve solo si hace falta
     isPipeline: segments.length > 1,
     hasXargs: heads.some((words) => words.includes('xargs')),
     hasDbClient: heads.some((words) => words.some((w) => DB_CLIENTS.has(w))),
   };
-  const result = worst(segments.map((segment) => evaluateSegment(segment, ctx, depth)));
+  const result = worst(
+    segments.map((segment) => {
+      const decision = evaluateSegment(segment, ctx, depth);
+      trackDirectory(segment, ctx);
+      return decision;
+    })
+  );
   if (!result && incomplete) return ask('unparsed', 'No se pudo analizar el comando (comillas o bloques sin cerrar).');
   return result;
 }
@@ -595,7 +626,7 @@ function evaluate(input, options) {
   if (!toolInput.command) return { decision: 'allow' };
   const cwd = (options && options.cwd) || input.cwd || process.cwd();
   const dialect = input.tool_name === 'PowerShell' ? 'powershell' : 'bash';
-  return evaluateSource(toolInput.command, dialect, cwd, 0) || { decision: 'allow' };
+  return evaluateSource(toolInput.command, dialect, { cwd, projectCwd: cwd }, 0) || { decision: 'allow' };
 }
 
 if (require.main === module) runHook('guard-bash', evaluate);
