@@ -212,6 +212,7 @@ try {
     const good = verify('v-ok', md);
     check('todo pasa: exit 0', good.code, 0);
     check('todo pasa: salida resumida', /VERIFICADO \(rapida\): 1\/1/.test(good.out) && !good.out.includes('detalle'), true);
+    check('la rápida recuerda cuándo no basta', good.out.includes('ejecuta "completa"'), true);
     const bad = verify('v-mal', md, ['completa']);
     check('un fallo: exit 1', bad.code, 1);
     check('un fallo: muestra el final del log y lo recorta', bad.out.includes('NO VERIFICADO') && bad.out.includes('linea 60') && !/linea 5\n/.test(bad.out), true);

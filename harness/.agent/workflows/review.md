@@ -13,13 +13,15 @@ Revisión enfocada en riesgo real, no en estilo. Entrega hallazgos clasificados:
 
 ## Checklist
 
+Aplica la skill `coding-patterns` (sección "Al revisar"): errores, permisos, concurrencia y calidad de los tests.
+
 ### Corrección
 - ¿El código hace lo que dice? ¿Cubre casos límite, vacío y error?
 - ¿Hay *race conditions*, doble envío o falta de idempotencia?
-- ¿Hay *stale closures* o *hydration mismatches* (SSR)?
+- En UI: ¿hay *stale closures* o *hydration mismatches* (SSR)?
 
 ### Tipado y limpieza
-- Tipado estricto: sin `any` sin justificación, sin casts inseguros, sin tipos duplicados.
+- Tipado estricto: sin `any` ni equivalentes sin justificar, sin casts inseguros, sin tipos duplicados.
 - Sin código/enums/constantes/hooks/endpoints huérfanos.
 - DRY cumplido (`architecture-dry`); reusabilidad agnóstica donde aplique, sin sobre-ingeniería.
 
