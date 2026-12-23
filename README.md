@@ -15,7 +15,7 @@ Clona el repo maestro en una carpeta temporal y copia su contenido a la **raíz 
 ```bash
 # bash / Git Bash
 git clone https://github.com/theghost1980/master-ai-harness.git .harness-src
-cp -R .harness-src/harness/. .                  # trae .agent/, .claude/, CLAUDE.md, LEARNINGS.md, HARNESS-SYNC-LOG.md
+cp -R .harness-src/harness/. .                  # trae .agent/, .claude/, .githooks/, CLAUDE.md, LEARNINGS.md, HARNESS-SYNC-LOG.md
 cp .harness-src/PROJECT.template.md PROJECT.md
 cp .harness-src/roadmap.template.md roadmap.md
 cp .harness-src/gitignore.template .gitignore   # opcional; o fusiona con tu .gitignore existente
@@ -25,7 +25,7 @@ rm -rf .harness-src
 ```powershell
 # PowerShell
 git clone https://github.com/theghost1980/master-ai-harness.git .harness-src
-Copy-Item -Recurse -Force .harness-src/harness/.agent, .harness-src/harness/.claude, .harness-src/harness/CLAUDE.md, .harness-src/harness/LEARNINGS.md, .harness-src/harness/HARNESS-SYNC-LOG.md .
+Copy-Item -Recurse -Force .harness-src/harness/.agent, .harness-src/harness/.claude, .harness-src/harness/.githooks, .harness-src/harness/CLAUDE.md, .harness-src/harness/LEARNINGS.md, .harness-src/harness/HARNESS-SYNC-LOG.md .
 Copy-Item -Force .harness-src/PROJECT.template.md PROJECT.md
 Copy-Item -Force .harness-src/roadmap.template.md roadmap.md
 Copy-Item -Force .harness-src/gitignore.template .gitignore   # opcional
@@ -38,6 +38,7 @@ Al terminar, en la **raíz** de tu proyecto quedan:
 tu-proyecto/
 ├── .agent/            # reglas y workflows (harness)
 ├── .claude/           # settings, hooks y skills (harness)
+├── .githooks/         # pre-commit que frena archivos privados (harness)
 ├── CLAUDE.md          # entrada del agente
 ├── LEARNINGS.md       # base de aprendizajes universales + los de tu proyecto
 ├── HARNESS-SYNC-LOG.md# bitácora de sincronizaciones del harness
@@ -66,12 +67,24 @@ npm run test:hooks
 
 Si todo pasa, empieza a trabajar: `CLAUDE.md` importa las reglas *always-on*, `PROJECT.md` y `LEARNINGS.md`, así que Claude Code los carga en cada sesión (compruébalo con `/context`). Mantén ambos archivos cortos: su contenido ocupa contexto siempre.
 
+### 4. Activa el `pre-commit` (recomendado)
+
+Los hooks de Claude Code solo frenan a la IA. Este frena también tus commits si llevan archivos privados (`.env`, claves, `_docs/`, `*SECRET*`). Mira solo el nombre, no el contenido. Actívalo **una vez en cada clon**:
+
+```bash
+git config core.hooksPath                 # si muestra algo, ya usas otros hooks: no sigas
+git config core.hooksPath .githooks
+git add --chmod=+x .githooks/pre-commit   # para que funcione también en Linux y macOS
+```
+
+> **¿Ya usas Husky u otros hooks de git?** `core.hooksPath` los desactivaría, también los que tengas en `.git/hooks/`. En ese caso no lo cambies: añade `node .claude/hooks/check-staged.js` a tu `pre-commit`.
+
 ## Características Clave
 - **Configuración Centralizada (`PROJECT.md`):** Define ahí el nombre, stack, package manager (`pnpm`, `npm`, `bun`, etc.) y reglas de dominio. Los hooks leen `PROJECT.md` dinámicamente para detectar contradicciones.
 - **Detención ante Contradicciones:** Si surge un conflicto entre una librería/comando y `PROJECT.md`, el agente se detiene y consulta al Human Dev. El hook `guard-bash` bloquea, por ejemplo, usar `npm` cuando `PROJECT.md` declara `pnpm`.
 - **Política Build vs. Install:** Exige auditar vulnerabilidades y necesidad real antes de instalar. Prefiere librerías maduras en lo difícil de hacer bien (criptografía, autenticación, fechas, *parsing*) y código propio en lo pequeño y fácil de probar.
 - **Patrones de código:** la skill `coding-patterns` da criterios comunes para escribir y revisar en cualquier lenguaje: errores, permisos, concurrencia, tests y fallos típicos de IA.
-- **Protección de Secretos:** Bloquea lectura/edición de `.env*` y llaves privadas tanto en herramientas de archivo como en comandos PowerShell/Bash, e impide volcar variables de entorno o filtrar `.env` por terminal.
+- **Protección de Secretos:** Bloquea lectura/edición de `.env*` y llaves privadas tanto en herramientas de archivo como en comandos PowerShell/Bash, e impide volcar variables de entorno o filtrar `.env` por terminal. Cada proyecto puede declarar más **rutas prohibidas para la IA** en `PROJECT.md`, y un `pre-commit` opcional evita versionar archivos privados.
 - **Control Humano:** `git commit`, `git push`, abrir o mergear PRs, publicar paquetes, descartar cambios y borrar carpetas que no sean artefactos de build **piden tu confirmación**. Push forzado, `reset --hard`, reescritura de historial, despliegues por CLI y SQL destructivo quedan **bloqueados**: los ejecutas tú.
 - **Límite de los hooks:** reducen accidentes, **no son un sandbox**. Un script propio puede eludirlos; compleméntalos con el sandbox del cliente, permisos mínimos en tus credenciales y protección de rama + CI.
 - **Comandos:** `/implement-feature`, `/harness-review`, `/security-audit`, `/mvp-readiness` y `/promote-harness`. El de revisión no se llama `/review` porque ese nombre es del revisor propio de Claude Code.
@@ -101,6 +114,7 @@ master-ai-harness/                 # Repo maestro (este repositorio)
     ├── CLAUDE.md
     ├── LEARNINGS.md
     ├── HARNESS-SYNC-LOG.md
+    ├── .githooks/pre-commit       # detiene commits con archivos privados
     ├── .agent/
     │   ├── rules/harness-maestro.md
     │   └── workflows/
@@ -117,6 +131,7 @@ master-ai-harness/                 # Repo maestro (este repositorio)
         │   ├── shell-parse.js         # separa la línea en comandos reales
         │   ├── protected-paths.js     # qué archivos son privados
         │   ├── hook-io.js             # contrato permitir/preguntar/bloquear
+        │   ├── check-staged.js        # lo que ejecuta el pre-commit
         │   ├── package.json           # CommonJS aunque el proyecto sea ESM
         │   └── test-hooks.mjs
         ├── scripts/verify.mjs         # verificación con salida resumida
@@ -168,7 +183,7 @@ Ver **[`CONTRIBUTING.md`](./CONTRIBUTING.md)** para el flujo detallado. Reglas r
 ## Requisitos
 - **Node.js 18+** (hooks y `test-hooks.mjs`; el CI usa Node 20).
 - **Claude Code 2.1.295+**: `settings.json` usa `onFailure: "block"` para que un hook que falle bloquee en lugar de dejar pasar.
-- Al actualizar el harness en un proyecto, copia **juntos** `.agent/`, `.claude/` y `CLAUDE.md`. Conserva tus `PROJECT.md` y `LEARNINGS.md`, y si personalizaste `CLAUDE.md` o `settings.json`, fusiona.
+- Al actualizar el harness en un proyecto, copia **juntos** `.agent/`, `.claude/`, `.githooks/` y `CLAUDE.md`. Conserva tus `PROJECT.md` y `LEARNINGS.md`, y si personalizaste `CLAUDE.md` o `settings.json`, fusiona.
 - Un cliente de agente compatible con reglas/skills/hooks (p. ej. Claude Code).
 
 ## Verificar los hooks localmente

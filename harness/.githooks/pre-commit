@@ -1,0 +1,4 @@
+#!/bin/sh
+# Impide versionar secretos y archivos privados, también cuando hace el commit una persona.
+# Se activa una vez por clon (ver README): git config core.hooksPath .githooks
+exec node "$(dirname "$0")/../.claude/hooks/check-staged.js"

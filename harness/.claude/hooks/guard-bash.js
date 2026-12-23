@@ -21,7 +21,15 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { parseCommands } = require('./shell-parse');
-const { classifyProtectedPath, isGuardrailPath, toPosix } = require('./protected-paths');
+const {
+  classifyDeclaredPath,
+  classifyProtectedPath,
+  declaredPrivatePaths,
+  isGuardrailPath,
+  projectDirs,
+  resolvePath,
+  toPosix,
+} = require('./protected-paths');
 const { runHook } = require('./hook-io');
 
 const MAX_DEPTH = 5;
@@ -39,18 +47,6 @@ const LOCKFILES = {
   'bun.lock': 'bun',
   'bun.lockb': 'bun',
 };
-
-/** Carpetas desde `cwd` hacia arriba, hasta la raíz del repositorio. */
-function projectDirs(cwd) {
-  const dirs = [];
-  let dir = path.resolve(cwd);
-  for (;;) {
-    dirs.push(dir);
-    const parent = path.dirname(dir);
-    if (parent === dir || fs.existsSync(path.join(dir, '.git'))) return dirs;
-    dir = parent;
-  }
-}
 
 /**
  * Package manager oficial: PROJECT.md manda; si no lo declara, el lockfile.
@@ -175,7 +171,7 @@ function fileArguments(name, args, ctx) {
   return files;
 }
 
-function classifyArgument(arg) {
+function classifyArgument(arg, name, ctx) {
   if (/^https?:\/\//i.test(arg)) return null;
   for (const item of arg.split(',')) {
     // `HEAD:.env`, `file=@.env`, `-Path:.env` -> .env
@@ -183,17 +179,21 @@ function classifyArgument(arg) {
     const hit = classifyProtectedPath(candidate);
     // `-e API_SECRET` es un nombre de variable, no un archivo.
     if (hit && !(hit.rule === 'secret-name' && !/[./\\]/.test(candidate))) return { ...hit, path: candidate };
+    // `pnpm clientes` es un script, no la carpeta `clientes`.
+    if (ALL_PMS.includes(name) && !/[\\/]/.test(candidate)) continue;
+    const declared = candidate && classifyDeclaredPath(candidate, ctx.cwd, ctx.privatePaths);
+    if (declared) return { ...declared, path: candidate };
   }
   return null;
 }
 
 function checkSecrets(name, args, segment, ctx) {
   for (const { target } of segment.redirects) {
-    const hit = classifyArgument(target);
+    const hit = classifyArgument(target, name, ctx);
     if (hit) return deny('env-read-terminal', `${hit.reason} Archivo: ${hit.path}`);
   }
   const files = fileArguments(name, args, ctx);
-  const hits = files.map(classifyArgument);
+  const hits = files.map((file) => classifyArgument(file, name, ctx));
   const found = hits.find(Boolean);
   if (!found) return null;
 
@@ -410,17 +410,6 @@ const BUILD_ARTIFACTS = new Set([
 ]);
 const SYSTEM_DIR = /^(\/(etc|usr|bin|sbin|lib|lib64|boot|sys|proc|dev|opt|root|system|library)|[a-z]:\/(windows|program files( \(x86\))?|programdata))(\/|$)/;
 
-/** Ruta absoluta en formato posix, con `~`, `$HOME` y `$PWD` resueltos. */
-function resolvePath(target, cwd) {
-  let p = toPosix(target)
-    .replace(/^~(?=\/|$)|^\$\{?HOME\}?(?=\/|$)|^\$env:USERPROFILE(?=\/|$)|^%USERPROFILE%(?=\/|$)/i, toPosix(os.homedir()))
-    .replace(/^\$\{?PWD\}?(?=\/|$)/, toPosix(cwd));
-  const base = toPosix(path.resolve(cwd));
-  if (/^[a-z]:/i.test(base)) p = p.replace(/^\/([a-z])(?=\/|$)/i, '$1:'); // Git Bash: /c/x
-  if (!/^([a-z]:|\/)/i.test(p)) p = `${base}/${p}`;
-  return path.posix.normalize(p);
-}
-
 /** Igual que `resolvePath`, en minúsculas y sin barra final: solo para comparar. */
 function toAbsolute(target, cwd) {
   return resolvePath(target, cwd).toLowerCase().replace(/\/+$/, '') || '/';
@@ -556,7 +545,7 @@ function evaluateSegment(segment, ctx, depth) {
   const writesTo = segment.redirects.filter((r) => r.op !== '<').map((r) => r.target);
   if (WRITE_COMMANDS.has(name) || (name === 'sed' && args.some((a) => /^(-i|--in-place)/.test(a)))) writesTo.push(...args);
   if (writesTo.some(isGuardrailPath)) {
-    results.push(ask('guardrail-edit', 'Modifica los guardarraíles del harness (.claude/hooks, scripts o settings).'));
+    results.push(ask('guardrail-edit', 'Modifica los guardarraíles del harness (.claude/hooks, scripts, settings o .githooks).'));
   }
 
   if (name === 'find') {
@@ -597,13 +586,14 @@ function trackDirectory(segment, ctx) {
   if (!ctx.cwdUnknown) ctx.cwd = next;
 }
 
-function evaluateSource(source, dialect, { cwd, projectCwd }, depth) {
+function evaluateSource(source, dialect, { cwd, projectCwd, privatePaths }, depth) {
   if (depth > MAX_DEPTH) return ask('too-complex', 'Comando demasiado anidado para analizarlo.');
   const { segments, incomplete } = parseCommands(source, dialect);
   const heads = segments.map((s) => s.words.map(commandName));
   const ctx = {
     cwd,
     projectCwd,
+    privatePaths,
     cwdUnknown: false,
     declaredPm: undefined, // se resuelve solo si hace falta
     isPipeline: segments.length > 1,
@@ -626,7 +616,7 @@ function evaluate(input, options) {
   if (!toolInput.command) return { decision: 'allow' };
   const cwd = (options && options.cwd) || input.cwd || process.cwd();
   const dialect = input.tool_name === 'PowerShell' ? 'powershell' : 'bash';
-  return evaluateSource(toolInput.command, dialect, { cwd, projectCwd: cwd }, 0) || { decision: 'allow' };
+  return evaluateSource(toolInput.command, dialect, { cwd, projectCwd: cwd, privatePaths: declaredPrivatePaths(cwd) }, 0) || { decision: 'allow' };
 }
 
 if (require.main === module) runHook('guard-bash', evaluate);
