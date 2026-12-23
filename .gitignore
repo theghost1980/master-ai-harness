@@ -24,6 +24,9 @@ service-account*.json
 # Documentación privada
 _docs/
 
+# Documentación temporal solo en local
+docs/
+
 # Build y temporales
 dist/
 build/
