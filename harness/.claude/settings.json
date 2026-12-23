@@ -59,16 +59,6 @@
     ]
   },
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"console.log('[Harness Maestro] Lee PROJECT.md y LEARNINGS.md antes de actuar. Reglas activas: coherencia de stack y package manager, auditoria de paquetes antes de instalar, cero lectura de .env, arquitectura DRY y control humano en git/deploy/SQL.')\""
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Bash|PowerShell",

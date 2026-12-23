@@ -47,6 +47,11 @@ jobs:
             "harness/.claude/skills/numeric-integrity/SKILL.md"
             "harness/.claude/skills/task-closure/SKILL.md"
             "harness/.claude/skills/mvp-audit/SKILL.md"
+            "harness/.claude/skills/implement-feature/SKILL.md"
+            "harness/.claude/skills/harness-review/SKILL.md"
+            "harness/.claude/skills/security-audit/SKILL.md"
+            "harness/.claude/skills/mvp-readiness/SKILL.md"
+            "harness/.claude/skills/promote-harness/SKILL.md"
             "PROJECT.template.md"
             "roadmap.template.md"
             "gitignore.template"
@@ -71,6 +76,9 @@ jobs:
       - name: Validar archivos JSON
         run: |
           node -e "const fs=require('fs');for(const f of ['package.json','harness/.claude/hooks/package.json','harness/.claude/settings.json','.github/branch-protection-main.json']){JSON.parse(fs.readFileSync(f,'utf8'));console.log('JSON OK:',f);}"
+
+      - name: Validar imports, comandos y referencias del harness
+        run: npm run test:refs
 
       - name: Ejecutar suite de pruebas de los hooks
         run: npm run test:hooks

@@ -22,6 +22,7 @@ Ejecuta este workflow al cerrar un hito o un MVP, o cuando acumules aprendizajes
 | --- | --- | --- |
 | Reglas | `.agent/rules/harness-maestro.md` | `harness/.agent/rules/harness-maestro.md` |
 | Workflows | `.agent/workflows/` | `harness/.agent/workflows/` |
+| Comandos (uno por workflow) | `.claude/skills/<comando>/` | `harness/.claude/skills/<comando>/` |
 | Skills | `.claude/skills/` | `harness/.claude/skills/` |
 | Hooks | `.claude/hooks/` | `harness/.claude/hooks/` |
 | Docs del harness | `CLAUDE.md`, `LEARNINGS.md`, `HARNESS-SYNC-LOG.md` | `harness/CLAUDE.md`, `harness/LEARNINGS.md`, `harness/HARNESS-SYNC-LOG.md` |
