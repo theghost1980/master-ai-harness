@@ -69,7 +69,8 @@ If everything passes, start working: `CLAUDE.md` imports the *always-on* rules, 
 ## Key Features
 - **Centralized Configuration (`PROJECT.md`):** define the project name, stack, package manager (`pnpm`, `npm`, `bun`, etc.) and domain rules there. Hooks read `PROJECT.md` dynamically to detect contradictions.
 - **Stop on Contradictions:** if a library/command conflicts with `PROJECT.md`, the agent stops and asks the Human Dev. The `guard-bash` hook blocks, for example, using `npm` when `PROJECT.md` declares `pnpm`.
-- **Build vs. Install Policy:** requires auditing vulnerabilities and real need before installing external packages; prefers hand-building small components and clients when no solid, safe alternative exists.
+- **Build vs. Install Policy:** requires auditing vulnerabilities and real need before installing. Prefers mature libraries for what is hard to get right (cryptography, authentication, dates, parsing) and in-house code for what is small and easy to test.
+- **Coding patterns:** the `coding-patterns` skill gives shared criteria for writing and reviewing code in any language: errors, permissions, concurrency, tests and typical AI mistakes.
 - **Secret Protection:** blocks reading/editing `.env*` and private keys both in file tools and in PowerShell/Bash commands, and prevents dumping environment variables or leaking `.env` via the terminal.
 - **Human Control:** `git commit`, `git push`, opening or merging PRs, publishing packages, discarding changes and deleting folders other than build artifacts **ask for your confirmation**. Force pushes, `reset --hard`, history rewrites, CLI deploys and destructive SQL stay **blocked**: you run those yourself.
 - **Hook limits:** they reduce accidents, they are **not a sandbox**. A custom script can get around them; pair them with your client's sandbox, least-privilege credentials, and branch protection + CI.
@@ -121,6 +122,7 @@ master-ai-harness/                 # Master repo (this repository)
         ├── scripts/verify.mjs         # verification with condensed output
         └── skills/
             ├── architecture-dry/SKILL.md
+            ├── coding-patterns/SKILL.md
             ├── db-script-recipe/SKILL.md
             ├── numeric-integrity/SKILL.md
             ├── task-closure/SKILL.md

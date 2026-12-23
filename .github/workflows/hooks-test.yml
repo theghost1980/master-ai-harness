@@ -44,6 +44,7 @@ jobs:
             "harness/.agent/workflows/mvp-readiness.md"
             "harness/.agent/workflows/promote-harness.md"
             "harness/.claude/skills/architecture-dry/SKILL.md"
+            "harness/.claude/skills/coding-patterns/SKILL.md"
             "harness/.claude/skills/db-script-recipe/SKILL.md"
             "harness/.claude/skills/numeric-integrity/SKILL.md"
             "harness/.claude/skills/task-closure/SKILL.md"

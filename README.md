@@ -69,7 +69,8 @@ Si todo pasa, empieza a trabajar: `CLAUDE.md` importa las reglas *always-on*, `P
 ## Características Clave
 - **Configuración Centralizada (`PROJECT.md`):** Define ahí el nombre, stack, package manager (`pnpm`, `npm`, `bun`, etc.) y reglas de dominio. Los hooks leen `PROJECT.md` dinámicamente para detectar contradicciones.
 - **Detención ante Contradicciones:** Si surge un conflicto entre una librería/comando y `PROJECT.md`, el agente se detiene y consulta al Human Dev. El hook `guard-bash` bloquea, por ejemplo, usar `npm` cuando `PROJECT.md` declara `pnpm`.
-- **Política Build vs. Install:** Exige auditar vulnerabilidades y necesidad real antes de instalar paquetes externos; prioriza construir componentes y clientes ligeros a mano cuando no haya alternativas sólidas y seguras.
+- **Política Build vs. Install:** Exige auditar vulnerabilidades y necesidad real antes de instalar. Prefiere librerías maduras en lo difícil de hacer bien (criptografía, autenticación, fechas, *parsing*) y código propio en lo pequeño y fácil de probar.
+- **Patrones de código:** la skill `coding-patterns` da criterios comunes para escribir y revisar en cualquier lenguaje: errores, permisos, concurrencia, tests y fallos típicos de IA.
 - **Protección de Secretos:** Bloquea lectura/edición de `.env*` y llaves privadas tanto en herramientas de archivo como en comandos PowerShell/Bash, e impide volcar variables de entorno o filtrar `.env` por terminal.
 - **Control Humano:** `git commit`, `git push`, abrir o mergear PRs, publicar paquetes, descartar cambios y borrar carpetas que no sean artefactos de build **piden tu confirmación**. Push forzado, `reset --hard`, reescritura de historial, despliegues por CLI y SQL destructivo quedan **bloqueados**: los ejecutas tú.
 - **Límite de los hooks:** reducen accidentes, **no son un sandbox**. Un script propio puede eludirlos; compleméntalos con el sandbox del cliente, permisos mínimos en tus credenciales y protección de rama + CI.
@@ -121,6 +122,7 @@ master-ai-harness/                 # Repo maestro (este repositorio)
         ├── scripts/verify.mjs         # verificación con salida resumida
         └── skills/
             ├── architecture-dry/SKILL.md
+            ├── coding-patterns/SKILL.md
             ├── db-script-recipe/SKILL.md
             ├── numeric-integrity/SKILL.md
             ├── task-closure/SKILL.md

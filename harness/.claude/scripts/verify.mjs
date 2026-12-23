@@ -107,6 +107,9 @@ async function main() {
   if (failures === 0) fs.rmSync(logDir, { recursive: true, force: true });
   const passed = commands.length - failures;
   console.log(`${failures ? 'NO VERIFICADO' : 'VERIFICADO'} (${level}): ${passed}/${commands.length} comandos`);
+  if (!failures && level === 'rapida') {
+    console.log('Si el cambio toca autenticación, permisos, dinero, migraciones o borrado de datos, no basta: ejecuta "completa".');
+  }
   return failures ? 1 : 0;
 }
 
